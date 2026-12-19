@@ -34,6 +34,7 @@
       }] },
       { type: `cards`, heading: L(`Hoe deze site je doel dient`, `Comment ce site sert ton objectif`), items: [
         { title: L(`Protocollen`, `Protocoles`), text: L(`13 SOP's die je vandaag kan gebruiken en afvinken.`, `13 SOP à utiliser et cocher dès aujourd'hui.`), link: `protocollen` },
+        { title: L(`Probleembibliotheek`, `Bibliothèque des problèmes`), text: L(`25 incidenten: diagnose, commando's, oplossing, escalatie, INTEC-module.`, `25 incidents : diagnostic, commandes, solution, escalade, module INTEC.`), link: `bibliotheek` },
         { title: L(`Simulator`, `Simulateur`), text: L(`Echte incidenten als keuzespel met score.`, `De vrais incidents en jeu de choix avec score.`), link: `simulator` },
         { title: L(`Labs`, `Labs`), text: L(`Per INTEC-module bouwen, met bewijs voor je portfolio.`, `Construire par module INTEC, avec preuve pour ton portfolio.`), link: `labs` },
         { title: L(`Skill-check`, `Test de compétences`), text: L(`Meet je niveau per module.`, `Mesure ton niveau par module.`), link: `check` },

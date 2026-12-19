@@ -13,24 +13,26 @@
 |---|----|----|
 | 01 | Start | Accueil |
 | 02 | Mijn doel (de juiste prompt) | Mon objectif (le bon prompt) |
-| 03 | Het bedrijf (segmenten, cijfers, België) | L'entreprise (secteurs, chiffres, Belgique) |
-| 04 | Producten & klanten | Produits & clients |
-| 05 | IT-landschap & systemen + levenscyclus laptop | Paysage IT & systèmes + cycle de vie du portable |
-| 06 | Processen (ITIL, P1–P4, onboarding, offboarding, CMDB) | Processus (ITIL, P1–P4, onboarding, offboarding, CMDB) |
-| 07 | **Procesmodel** (6 procesfamilies + RACI) | **Cartographie des processus** (6 familles + RACI) |
-| 08 | **13 protocollen (SOP's)** om af te vinken | **13 protocoles (SOP)** à cocher |
-| 09 | Problemen & oplossingen (6 cases) | Problèmes & solutions (6 cas) |
-| 10 | **Incident-simulator** (keuzes + score) | **Simulateur d'incidents** (choix + score) |
-| 11 | Mensen & netwerk | Personnes & réseau |
-| 12 | INTEC ↔ TotalEnergies (POP-modules, 3-luik) | INTEC ↔ TotalEnergies (modules POP, 3 volets) |
-| 13 | **Labs per INTEC-module** (bewijs voor portfolio) | **Labs par module INTEC** (preuve pour portfolio) |
-| 14 | Competenties (interactief) | Compétences (interactif) |
-| 15 | **Skill-check** (12 vragen, score per module) | **Test de compétences** (12 questions, score par module) |
-| 16 | Leerplan 12 weken | Plan de 12 semaines |
-| 17 | **Business case** + waardecalculator + pitch | **Business case** + calculateur de valeur + pitch |
-| 18 | **Doelen**: C1 NL/FR/EN, certificaten, doelrollen | **Objectifs** : C1 NL/FR/EN, certifications, postes visés |
-| 19 | Klaar voor het gesprek (pitch + STAR) | Prêt pour l'entretien (pitch + STAR) |
-| 20 | Woordenlijst NL/FR/EN | Glossaire NL/FR/EN |
+| 03 | **Over mij**: profiel en skills | **À propos de moi** : profil et compétences |
+| 04 | Het bedrijf (segmenten, cijfers, België) | L'entreprise (secteurs, chiffres, Belgique) |
+| 05 | Producten & klanten | Produits & clients |
+| 06 | IT-landschap & systemen + levenscyclus laptop | Paysage IT & systèmes + cycle de vie du portable |
+| 07 | Processen (ITIL, P1–P4, onboarding, offboarding, CMDB) | Processus (ITIL, P1–P4, onboarding, offboarding, CMDB) |
+| 08 | **Procesmodel** (6 procesfamilies + RACI) | **Cartographie des processus** (6 familles + RACI) |
+| 09 | **13 protocollen (SOP's)** om af te vinken | **13 protocoles (SOP)** à cocher |
+| 10 | Problemen & oplossingen (6 cases) | Problèmes & solutions (6 cas) |
+| 11 | **Probleembibliotheek**: 25 incidenten met diagnose, commando's, oplossing, escalatie, SOP, INTEC-module, lab en snelle check; filter + zoeken | **Bibliothèque des problèmes** : 25 incidents avec diagnostic, commandes, solution, escalade, SOP, module INTEC, lab et test rapide ; filtre + recherche |
+| 12 | **Incident-simulator** (keuzes + score) | **Simulateur d'incidents** (choix + score) |
+| 13 | Mensen & netwerk | Personnes & réseau |
+| 14 | INTEC ↔ TotalEnergies (POP-modules, 3-luik) | INTEC ↔ TotalEnergies (modules POP, 3 volets) |
+| 15 | **Labs per INTEC-module** (bewijs voor portfolio) | **Labs par module INTEC** (preuve pour portfolio) |
+| 16 | Competenties (interactief) | Compétences (interactif) |
+| 17 | **Skill-check** (12 vragen, score per module) | **Test de compétences** (12 questions, score par module) |
+| 18 | Leerplan 12 weken | Plan de 12 semaines |
+| 19 | **Business case** + waardecalculator + pitch | **Business case** + calculateur de valeur + pitch |
+| 20 | **Doelen**: C1 NL/FR/EN, certificaten, doelrollen | **Objectifs** : C1 NL/FR/EN, certifications, postes visés |
+| 21 | Klaar voor het gesprek (pitch + STAR) | Prêt pour l'entretien (pitch + STAR) |
+| 22 | Woordenlijst NL/FR/EN | Glossaire NL/FR/EN |
 
 Taal kiezen / choisir la langue: knop rechtsboven, of `index.html?lang=nl` / `index.html?lang=fr`.
 
@@ -65,7 +67,7 @@ https://mohammmedlub.github.io/cyber/TOTALENERGIES-INTEC/
 
 ## Inhoud aanpassen / Modifier le contenu
 
-Alle teksten staan in [`assets/content.js` en `assets/content-pro.js`](assets/content.js). Elke tekst is `L(\`Nederlands\`, \`Français\`)`. Pas daar aan; de pagina past zich automatisch aan.
+Alle teksten staan in `assets/content.js`, `assets/content-pro.js` en `assets/content-problems.js`. Elke tekst is `L(\`Nederlands\`, \`Français\`)`. Pas daar aan; de pagina past zich automatisch aan.
 
 Toutes les textes sont dans `assets/content.js`, au format `L(\`néerlandais\`, \`français\`)`.
 

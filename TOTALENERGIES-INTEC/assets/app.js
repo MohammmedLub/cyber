@@ -122,7 +122,7 @@
         const done = checks(s.id);
         const n = s.steps.filter((_, i) => done[i]).length;
         const list = (arr) => h("ul", "", arr.map((x) => h("li", "", t(x))).join(""));
-        return `<details class="case sop">` +
+        return `<details class="case sop" id="${s.id}">` +
           h("summary", "", `${t(s.title)} <span class="pill">${n}/${s.steps.length}</span>`) +
           h("div", "case-body",
             h("div", "field", h("b", "", ui().trigger) + h("p", "", t(s.trigger))) +
@@ -148,7 +148,7 @@
     labs: (b) =>
       h("div", "cases", b.items.map((x) => {
         const done = checks(x.id);
-        return `<details class="case">` +
+        return `<details class="case" id="${x.id}">` +
           h("summary", "", `${t(x.title)} <span class="pill">${esc(x.module)} · ${esc(x.hours)}</span>${done[0] ? " ✅" : ""}`) +
           h("div", "case-body",
             h("p", "", h("em", "", t(x.goal))) +
@@ -204,6 +204,67 @@
         `<div class="calc-out" data-calcout="${b.key}">${calcOut(b)}</div>`);
     },
 
+    problems: (b) => {
+      const ans = (state.quiz && state.quiz[b.key]) || {};
+      const sopT = {}, labT = {};
+      for (const s of C.sections) for (const x of s.blocks) {
+        if (x.type === "sops") x.items.forEach((i) => (sopT[i.id] = i.title));
+        if (x.type === "labs") x.items.forEach((i) => (labT[i.id] = i.title));
+      }
+      const solved = b.items.filter((p) => ans[p.id] === p.q.a).length;
+      let steps = 0, total = 0;
+      b.items.forEach((p) => { const d = checks(p.id); total += p.diag.length; steps += p.diag.filter((_, i) => d[i]).length; });
+      const perMod = Object.keys(b.mods).map((m) => {
+        const ps = b.items.filter((p) => p.mods.includes(m));
+        const ok = ps.filter((p) => ans[p.id] === p.q.a).length;
+        return h("div", "stat", h("strong", "", `${ok}/${ps.length}`) + h("span", "", esc(t(b.mods[m]))));
+      }).join("");
+      const flat = (x) => (typeof x === "string" ? x : `${x.nl} ${x.fr}`);
+      const toolbar =
+        h("div", "stats", h("div", "stat", h("strong", "", `${solved}/${b.items.length}`) + h("span", "", esc(ui().solved))) +
+          h("div", "stat", h("strong", "", `${steps}/${total}`) + h("span", "", esc(ui().stepsDone)))) +
+        h("div", "stats mods", perMod) +
+        `<input type="search" class="psearch" placeholder="${esc(ui().psearch)}" aria-label="${esc(ui().psearch)}" value="${esc(probQ)}">` +
+        h("div", "pfilter", [`all`, ...Object.keys(b.mods)].map((m) =>
+          `<button type="button" class="opt${probMod === m ? " right" : ""}" data-pmod="${m}">${esc(m === "all" ? ui().allMods : t(b.mods[m]))}</button>`).join("")) +
+        `<p class="pcount"></p>`;
+      const card = (p) => {
+        const d = checks(p.id);
+        const n = p.diag.filter((_, i) => d[i]).length;
+        const a = ans[p.id];
+        const hay = [p.title, p.cause, p.fix, ...p.symptoms, ...p.cmds, ...p.mods.map((m) => b.mods[m])].map(flat).join(" ").toLowerCase();
+        const cmds = h("div", "cmds", p.cmds.map((c) => {
+          const txt = t(c);
+          return `<div class="cmd"><code>${esc(txt)}</code><button type="button" data-copy="${esc(txt)}" aria-label="${esc(ui().copy)}">⧉</button></div>`;
+        }).join(""));
+        const quick = h("div", "field quick", h("b", "", esc(ui().quick)) + h("p", "", t(p.q.q)) +
+          h("div", "opts", p.q.opts.map((o, j) =>
+            `<button type="button" class="opt${a === j ? (j === p.q.a ? " right" : " wrongsel") : ""}${a != null && a !== j && j === p.q.a ? " right" : ""}" data-pq="${b.key}" data-pid="${p.id}" data-a="${j}">${t(o)}</button>`).join("")) +
+          (a == null ? "" : h("p", a === p.q.a ? "qfb ok" : "qfb ko", `${a === p.q.a ? "✓ " + esc(ui().correct) : "✗ " + esc(ui().wrong)} — ${t(p.q.why)}`)));
+        return `<details class="case prob" id="${p.id}" data-mods="${p.mods.join(" ")}" data-hay="${esc(hay)}">` +
+          h("summary", "", `${t(p.title)} ` + p.mods.map((m) => `<span class="tag">${esc(t(b.mods[m]))}</span>`).join(" ") +
+            ` <span class="pill">${n}/${p.diag.length}</span>${a === p.q.a ? " ✅" : ""}`) +
+          h("div", "case-body",
+            h("div", "field", h("b", "", esc(ui().symptoms)) + h("ul", "", p.symptoms.map((x) => h("li", "", t(x))).join(""))) +
+            h("div", "field", h("b", "", esc(ui().cause)) + h("p", "", t(p.cause))) +
+            h("div", "field wide", h("b", "", esc(ui().diag)) + checklistHtml(p.id, p.diag)) +
+            h("div", "field wide", h("b", "", esc(ui().cmds)) + cmds) +
+            h("div", "field lesson", h("b", "", esc(ui().fix)) + h("p", "", t(p.fix))) +
+            h("div", "field warn", h("b", "", esc(ui().escalate)) + h("p", "", t(p.escalate))) +
+            h("div", "field", h("b", "", esc(ui().prevent)) + h("p", "", t(p.prevent))) +
+            h("div", "field intec", h("b", "", esc(ui().links)) + h("ul", "",
+              (sopT[p.sop] ? h("li", "", `<a href="#${p.sop}">${t(sopT[p.sop])}</a>`) : "") +
+              h("li", "", p.mods.map((m) => esc(t(b.mods[m]))).join(" · ")) +
+              (labT[p.lab] ? h("li", "", `<a href="#${p.lab}">${t(labT[p.lab])}</a>`) : ""))) +
+            quick) +
+          `</details>`;
+      };
+      return toolbar + Object.entries(b.families).map(([f, title]) =>
+        `<div class="pfam">` + h("h3", "", esc(t(title))) +
+        h("div", "cases", b.items.filter((p) => String(p.fam) === f).map(card).join("")) + `</div>`).join("") +
+        h("div", "tools", `<button type="button" data-quizreset="${b.key}">${esc(ui().reset)}</button> <small>${esc(ui().saved)}</small>`);
+    },
+
     glossary: (b) =>
       `<input type="search" class="gsearch" placeholder="${esc(ui().search)}" aria-label="${esc(ui().search)}">` +
       `<div class="table-wrap"><table class="gloss"><thead><tr><th>NL</th><th>FR</th><th>EN</th><th>${lang === "fr" ? "Définition" : "Uitleg"}</th></tr></thead><tbody>` +
@@ -238,7 +299,34 @@
       h("div", "stat", h("strong", "", `€ ${fmt(eur * 12)}`) + h("span", "", esc(ui().perYear))) +
       h("div", "stat", h("strong", "", `${fmt((hours * 12) / 7.6)}`) + h("span", "", lang === "fr" ? "jours de travail / an" : "werkdagen / jaar")));
   }
-  const rerender = () => { const y = scrollY; render(); scrollTo(0, y); };
+  let probQ = "", probMod = "all";
+  function filterProblems() {
+    const q = probQ.trim().toLowerCase();
+    let shown = 0, all = 0;
+    document.querySelectorAll(".prob").forEach((d) => {
+      all++;
+      const ok = (probMod === "all" || d.dataset.mods.split(" ").includes(probMod)) && (!q || d.dataset.hay.includes(q));
+      d.hidden = !ok; if (ok) shown++;
+    });
+    document.querySelectorAll(".pfam").forEach((f) => (f.hidden = !f.querySelector(".prob:not([hidden])")));
+    const c = document.querySelector(".pcount");
+    if (c) c.textContent = shown ? `${shown}/${all} ${ui().problemsLbl}` : ui().noResults;
+  }
+  function openHash() {
+    if (!location.hash) return;
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!el) return;
+    if (el.tagName === "DETAILS") { el.hidden = false; el.open = true; }
+    el.scrollIntoView();
+  }
+  window.addEventListener("hashchange", openHash);
+  const rerender = () => {
+    const y = scrollY;
+    const open = [...document.querySelectorAll("details")].map((d) => d.open);
+    render();
+    document.querySelectorAll("details").forEach((d, i) => { if (open[i]) d.open = true; });
+    scrollTo(0, y);
+  };
 
   /* ---------- page ---------- */
   function render() {
@@ -265,10 +353,8 @@
         `<a href="${esc(C.meta.repo)}" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="#top">${esc(u.top)} ↑</a>` +
         h("p", "disclaimer", esc(u.disclaimer)) + `</div></footer>`;
 
-    if (location.hash) {
-      const el = document.getElementById(location.hash.slice(1));
-      if (el) el.scrollIntoView();
-    }
+    filterProblems();
+    openHash();
     spy();
   }
 
@@ -329,6 +415,14 @@
       const grp = (state.quiz[el.dataset.quiz] = state.quiz[el.dataset.quiz] || {});
       grp[el.dataset.q] = Number(el.dataset.a);
       save(); rerender();
+    } else if (el.dataset.pq) {
+      state.quiz = state.quiz || {};
+      (state.quiz[el.dataset.pq] = state.quiz[el.dataset.pq] || {})[el.dataset.pid] = Number(el.dataset.a);
+      save(); rerender();
+    } else if (el.dataset.pmod) {
+      probMod = el.dataset.pmod;
+      document.querySelectorAll("[data-pmod]").forEach((x) => x.classList.toggle("right", x.dataset.pmod === probMod));
+      filterProblems();
     } else if (el.dataset.quizreset) {
       if (state.quiz) delete state.quiz[el.dataset.quizreset];
       save(); rerender();
@@ -365,6 +459,7 @@
       if (b && out) out.innerHTML = calcOut(b);
       return;
     }
+    if (e.target.classList.contains("psearch")) { probQ = e.target.value; filterProblems(); return; }
     if (!e.target.classList.contains("gsearch")) return;
     const q = e.target.value.trim().toLowerCase();
     const rows = document.querySelectorAll(".gloss tbody tr");

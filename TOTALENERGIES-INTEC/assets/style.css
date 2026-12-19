@@ -186,3 +186,19 @@ footer .disclaimer { margin-top: .6rem; }
 .calc-in label { display: grid; grid-template-rows: 1fr auto; gap: .25rem; font-size: .88rem; color: var(--muted); }
 .calc-in input { font: inherit; padding: .4rem .55rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
 @media print { .opts, [data-simreset], [data-quizreset] { display: none !important; } }
+
+/* problem library */
+.psearch { width: 100%; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 9px; font: inherit; margin: .6rem 0; }
+.pfilter { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pfilter .opt { width: auto; }
+.pcount { font-size: .85rem; color: var(--muted, #666); margin: .4rem 0 0; }
+.pfam h3 { margin-top: 1.4rem; }
+.stats.mods .stat strong { font-size: 1.1rem; }
+.prob summary .tag { font-weight: 500; }
+.field.wide { grid-column: 1 / -1; }
+.cmds { display: grid; gap: .35rem; margin-top: .35rem; }
+.cmd { display: flex; gap: .4rem; align-items: center; background: #0f172a; color: #e2e8f0; border-radius: 7px; padding: .35rem .5rem; }
+.cmd code { flex: 1; font-size: .82rem; overflow-wrap: anywhere; white-space: pre-wrap; background: none; color: inherit; }
+.cmd button { background: transparent; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px; cursor: pointer; padding: .1rem .45rem; }
+.field.quick { grid-column: 1 / -1; }
+@media print { .psearch, .pfilter, .cmd button { display: none; } }
