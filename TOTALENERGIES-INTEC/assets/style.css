@@ -202,3 +202,5 @@ footer .disclaimer { margin-top: .6rem; }
 .cmd button { background: transparent; color: #cbd5e1; border: 1px solid #334155; border-radius: 6px; cursor: pointer; padding: .1rem .45rem; }
 .field.quick { grid-column: 1 / -1; }
 @media print { .psearch, .pfilter, .cmd button { display: none; } }
+.pill.hot { background: #fee2e2; color: #991b1b; }
+.private-banner { background: #991b1b; color: #fff; text-align: center; padding: .45rem; font-weight: 700; font-size: .85rem; }

@@ -243,7 +243,7 @@
           (a == null ? "" : h("p", a === p.q.a ? "qfb ok" : "qfb ko", `${a === p.q.a ? "✓ " + esc(ui().correct) : "✗ " + esc(ui().wrong)} — ${t(p.q.why)}`)));
         return `<details class="case prob" id="${p.id}" data-mods="${p.mods.join(" ")}" data-hay="${esc(hay)}">` +
           h("summary", "", `${t(p.title)} ` + p.mods.map((m) => `<span class="tag">${esc(t(b.mods[m]))}</span>`).join(" ") +
-            ` <span class="pill">${n}/${p.diag.length}</span>${a === p.q.a ? " ✅" : ""}`) +
+            ` <span class="pill">${n}/${p.diag.length}</span>${p.freq ? ` <span class="pill hot">${esc(t(p.freq))}</span>` : ""}${a === p.q.a ? " ✅" : ""}`) +
           h("div", "case-body",
             h("div", "field", h("b", "", esc(ui().symptoms)) + h("ul", "", p.symptoms.map((x) => h("li", "", t(x))).join(""))) +
             h("div", "field", h("b", "", esc(ui().cause)) + h("p", "", t(p.cause))) +
