@@ -159,3 +159,30 @@ footer .disclaimer { margin-top: .6rem; }
   .case, .card, .table-wrap { box-shadow: none; break-inside: avoid; }
   a { color: inherit; }
 }
+
+/* --- PRO: SOP's, checklists, simulator, quiz, calculator --- */
+.pill { font-size: .72rem; font-weight: 600; background: var(--soft); color: var(--accent); padding: .1rem .55rem; border-radius: 99px; margin-left: .35rem; white-space: nowrap; }
+.sop .case-body > .field:nth-child(4) { grid-column: 1 / -1; }
+.checklist { display: grid; gap: .35rem; margin-top: .35rem; }
+.chk { display: flex; gap: .55rem; align-items: flex-start; padding: .45rem .55rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); cursor: pointer; font-size: .92rem; }
+.chk input { margin-top: .2rem; width: 1.05rem; height: 1.05rem; accent-color: var(--accent); flex: none; }
+.chk.done span { text-decoration: line-through; color: var(--muted); }
+.steps-sm { grid-column: 1 / -1; margin: 0; padding-left: 1.2rem; font-size: .92rem; }
+.steps-sm li { margin: .25rem 0; }
+.case-body > p { grid-column: 1 / -1; margin: 0; }
+.sims { display: grid; gap: .8rem; margin: 1rem 0; }
+.sim .simq { color: var(--ink); background: var(--soft); padding: .6rem .75rem; border-radius: 8px; margin: .5rem 0; }
+.sim .simend { color: var(--ok); font-weight: 600; margin: .5rem 0; }
+.opts { display: grid; gap: .4rem; margin: .4rem 0; }
+.opt { text-align: left; line-height: 1.4; padding: .55rem .75rem; }
+.opt.right { border-color: var(--ok); box-shadow: inset 3px 0 0 var(--ok); }
+.opt.wrongsel { border-color: #c0392b; box-shadow: inset 3px 0 0 #c0392b; }
+.simlog { margin: .4rem 0; padding-left: 1.2rem; font-size: .88rem; }
+.simlog .ok { color: var(--ok); } .simlog .ko { color: #c0392b; }
+.quiz { display: grid; gap: .9rem; padding-left: 1.3rem; }
+.quiz > li > p { margin: 0 0 .3rem; }
+.qfb { font-size: .88rem; margin: .2rem 0 0; } .qfb.ok { color: var(--ok); } .qfb.ko { color: #c0392b; }
+.calc-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; margin-bottom: .8rem; }
+.calc-in label { display: grid; grid-template-rows: 1fr auto; gap: .25rem; font-size: .88rem; color: var(--muted); }
+.calc-in input { font: inherit; padding: .4rem .55rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+@media print { .opts, [data-simreset], [data-quizreset] { display: none !important; } }

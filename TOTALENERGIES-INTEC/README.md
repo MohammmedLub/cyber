@@ -12,17 +12,25 @@
 | # | NL | FR |
 |---|----|----|
 | 01 | Start | Accueil |
-| 02 | Het bedrijf (segmenten, cijfers, België) | L'entreprise (secteurs, chiffres, Belgique) |
-| 03 | Producten & klanten | Produits & clients |
-| 04 | IT-landschap & systemen + levenscyclus laptop | Paysage IT & systèmes + cycle de vie du portable |
-| 05 | Processen (ITIL, P1–P4, onboarding, offboarding, CMDB) | Processus (ITIL, P1–P4, onboarding, offboarding, CMDB) |
-| 06 | Problemen & oplossingen (6 cases) | Problèmes & solutions (6 cas) |
-| 07 | Mensen & netwerk (rollen, netwerkplan, berichten) | Personnes & réseau (rôles, plan de réseau, messages) |
-| 08 | INTEC ↔ TotalEnergies (alle POP-modules, 3-luikprocedure) | INTEC ↔ TotalEnergies (tous les modules du POP, procédure en 3 volets) |
-| 09 | Competenties (interactief + competentiekaart) | Compétences (interactif + carte de compétences) |
-| 10 | Leerplan 12 weken (afvinken) | Plan de 12 semaines (à cocher) |
-| 11 | Klaar voor het gesprek (pitch + STAR) | Prêt pour l'entretien (pitch + STAR) |
-| 12 | Woordenlijst NL/FR/EN (zoekbaar) | Glossaire NL/FR/EN (avec recherche) |
+| 02 | Mijn doel (de juiste prompt) | Mon objectif (le bon prompt) |
+| 03 | Het bedrijf (segmenten, cijfers, België) | L'entreprise (secteurs, chiffres, Belgique) |
+| 04 | Producten & klanten | Produits & clients |
+| 05 | IT-landschap & systemen + levenscyclus laptop | Paysage IT & systèmes + cycle de vie du portable |
+| 06 | Processen (ITIL, P1–P4, onboarding, offboarding, CMDB) | Processus (ITIL, P1–P4, onboarding, offboarding, CMDB) |
+| 07 | **Procesmodel** (6 procesfamilies + RACI) | **Cartographie des processus** (6 familles + RACI) |
+| 08 | **13 protocollen (SOP's)** om af te vinken | **13 protocoles (SOP)** à cocher |
+| 09 | Problemen & oplossingen (6 cases) | Problèmes & solutions (6 cas) |
+| 10 | **Incident-simulator** (keuzes + score) | **Simulateur d'incidents** (choix + score) |
+| 11 | Mensen & netwerk | Personnes & réseau |
+| 12 | INTEC ↔ TotalEnergies (POP-modules, 3-luik) | INTEC ↔ TotalEnergies (modules POP, 3 volets) |
+| 13 | **Labs per INTEC-module** (bewijs voor portfolio) | **Labs par module INTEC** (preuve pour portfolio) |
+| 14 | Competenties (interactief) | Compétences (interactif) |
+| 15 | **Skill-check** (12 vragen, score per module) | **Test de compétences** (12 questions, score par module) |
+| 16 | Leerplan 12 weken | Plan de 12 semaines |
+| 17 | **Business case** + waardecalculator + pitch | **Business case** + calculateur de valeur + pitch |
+| 18 | **Doelen**: C1 NL/FR/EN, certificaten, doelrollen | **Objectifs** : C1 NL/FR/EN, certifications, postes visés |
+| 19 | Klaar voor het gesprek (pitch + STAR) | Prêt pour l'entretien (pitch + STAR) |
+| 20 | Woordenlijst NL/FR/EN | Glossaire NL/FR/EN |
 
 Taal kiezen / choisir la langue: knop rechtsboven, of `index.html?lang=nl` / `index.html?lang=fr`.
 
@@ -57,7 +65,7 @@ https://mohammmedlub.github.io/cyber/TOTALENERGIES-INTEC/
 
 ## Inhoud aanpassen / Modifier le contenu
 
-Alle teksten staan in [`assets/content.js`](assets/content.js). Elke tekst is `L(\`Nederlands\`, \`Français\`)`. Pas daar aan; de pagina past zich automatisch aan.
+Alle teksten staan in [`assets/content.js` en `assets/content-pro.js`](assets/content.js). Elke tekst is `L(\`Nederlands\`, \`Français\`)`. Pas daar aan; de pagina past zich automatisch aan.
 
 Toutes les textes sont dans `assets/content.js`, au format `L(\`néerlandais\`, \`français\`)`.
 

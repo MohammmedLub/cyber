@@ -117,12 +117,128 @@
           h("div", "field", h("b", "", `${k.toUpperCase()} · ${esc(ui().star[k])}`) + h("p", "", t(s[k])))).join("")) +
         `</details>`).join("")),
 
+    sops: (b) =>
+      h("div", "cases", b.items.map((s) => {
+        const done = checks(s.id);
+        const n = s.steps.filter((_, i) => done[i]).length;
+        const list = (arr) => h("ul", "", arr.map((x) => h("li", "", t(x))).join(""));
+        return `<details class="case sop">` +
+          h("summary", "", `${t(s.title)} <span class="pill">${n}/${s.steps.length}</span>`) +
+          h("div", "case-body",
+            h("div", "field", h("b", "", ui().trigger) + h("p", "", t(s.trigger))) +
+            h("div", "field", h("b", "", ui().roles) + h("p", "", t(s.roles))) +
+            h("div", "field", h("b", "", ui().before) + h("p", "", t(s.before))) +
+            h("div", "field", h("b", "", ui().stepsLbl) + checklistHtml(s.id, s.steps)) +
+            h("div", "field", h("b", "", ui().doneWhen) + h("p", "", t(s.done))) +
+            h("div", "field warn", h("b", "", ui().pitfalls) + list(s.pitfalls)) +
+            h("div", "field warn", h("b", "", ui().escalate) + h("p", "", t(s.escalate))) +
+            h("div", "field", h("b", "", ui().kpi) + h("p", "", t(s.kpi))) +
+            h("div", "field intec", h("b", "", ui().intecLink) + h("p", "", t(s.intec)))) +
+          `</details>`;
+      }).join("")) + h("div", "tools", `<small>${esc(ui().saved)}</small>`),
+
+    checklist: (b) => {
+      const done = checks(b.key);
+      const n = b.items.filter((_, i) => done[i]).length;
+      return (b.heading ? h("h3", "", t(b.heading)) : "") +
+        `<div class="meter"><span style="width:${Math.round((n / b.items.length) * 100)}%"></span><em>${n}/${b.items.length} ${esc(ui().done)}</em></div>` +
+        checklistHtml(b.key, b.items);
+    },
+
+    labs: (b) =>
+      h("div", "cases", b.items.map((x) => {
+        const done = checks(x.id);
+        return `<details class="case">` +
+          h("summary", "", `${t(x.title)} <span class="pill">${esc(x.module)} · ${esc(x.hours)}</span>${done[0] ? " ✅" : ""}`) +
+          h("div", "case-body",
+            h("p", "", h("em", "", t(x.goal))) +
+            h("ol", "steps-sm", x.steps.map((s) => h("li", "", t(s))).join("")) +
+            h("div", "field intec", h("b", "", ui().proof) + h("p", "", t(x.proof))) +
+            h("div", "field lesson", h("b", "", ui().validate) + h("p", "", t(x.validate))) +
+            checklistHtml(x.id, [{ nl: "Lab afgerond en bewijs online", fr: "Lab terminé et preuve en ligne" }])) +
+          `</details>`;
+      }).join("")),
+
+    sim: (b) =>
+      h("div", "sims", b.items.map((sc) => {
+        const st = simState(sc.id);
+        const node = sc.nodes[st.node] || sc.nodes.start;
+        const log = st.log.map((l) => h("li", l.pts > 0 ? "ok" : "ko", `${t(l.fb)} <b>+${l.pts}</b>`)).join("");
+        const opts = node.end ? "" : h("div", "opts", node.options.map((o, i) =>
+          `<button type="button" class="opt" data-sim="${sc.id}" data-opt="${i}">${t(o.label)}</button>`).join(""));
+        const pct = Math.round((st.score / sc.max) * 100);
+        return h("div", "card sim",
+          h("h4", "", t(sc.title)) +
+          (log ? h("ol", "simlog", log) : "") +
+          h("p", node.end ? "simend" : "simq", t(node.text)) + opts +
+          h("div", "tools", `<span class="pill">${esc(ui().score)}: ${st.score}/${sc.max} (${pct}%)</span> ` +
+            `<button type="button" data-simreset="${sc.id}">${esc(ui().restart)}</button>`));
+      }).join("")),
+
+    quiz: (b) => {
+      const ans = (state.quiz && state.quiz[b.key]) || {};
+      const mods = {};
+      b.items.forEach((q, i) => {
+        const m = (mods[q.mod] = mods[q.mod] || { n: 0, ok: 0 });
+        m.n++; if (ans[i] === q.a) m.ok++;
+      });
+      const answered = Object.keys(ans).length;
+      const summary = h("div", "stats", Object.entries(mods).map(([m, v]) =>
+        h("div", "stat", h("strong", "", `${Math.round((v.ok / v.n) * 100)}%`) + h("span", "", `${esc(m)} (${v.ok}/${v.n})`))).join(""));
+      return h("h3", "", `${esc(ui().result)} · ${answered}/${b.items.length} ${esc(ui().answered)}`) + summary +
+        h("ol", "quiz", b.items.map((q, i) => {
+          const a = ans[i];
+          const fb = a == null ? "" : h("p", a === q.a ? "qfb ok" : "qfb ko", `${a === q.a ? "✓ " + esc(ui().correct) : "✗ " + esc(ui().wrong)} — ${t(q.why)}`);
+          return h("li", "", h("p", "", `<span class="tag">${esc(q.mod)}</span> ${t(q.q)}`) +
+            h("div", "opts", q.opts.map((o, j) =>
+              `<button type="button" class="opt${a === j ? (j === q.a ? " right" : " wrongsel") : ""}${a != null && j === q.a ? " right" : ""}" data-quiz="${b.key}" data-q="${i}" data-a="${j}">${t(o)}</button>`).join("")) + fb);
+        }).join("")) +
+        h("div", "tools", `<button type="button" data-quizreset="${b.key}">${esc(ui().reset)}</button> <small>${esc(ui().saved)}</small>`);
+    },
+
+    calc: (b) => {
+      const v = (state.calc && state.calc[b.key]) || {};
+      return h("div", "card calc",
+        h("div", "calc-in", b.inputs.map((x) =>
+          `<label>${esc(t(x.label))}<input type="number" min="0" step="any" data-calc="${b.key}" data-id="${x.id}" value="${esc(v[x.id] ?? x.value)}"></label>`).join("")) +
+        `<div class="calc-out" data-calcout="${b.key}">${calcOut(b)}</div>`);
+    },
+
     glossary: (b) =>
       `<input type="search" class="gsearch" placeholder="${esc(ui().search)}" aria-label="${esc(ui().search)}">` +
       `<div class="table-wrap"><table class="gloss"><thead><tr><th>NL</th><th>FR</th><th>EN</th><th>${lang === "fr" ? "Définition" : "Uitleg"}</th></tr></thead><tbody>` +
       b.items.map((g) => `<tr data-q="${esc((g.nl + " " + g.fr + " " + g.en + " " + g.def.nl + " " + g.def.fr).toLowerCase())}"><th>${esc(g.nl)}</th><td>${esc(g.fr)}</td><td><i>${esc(g.en)}</i></td><td>${esc(t(g.def))}</td></tr>`).join("") +
       `</tbody></table><p class="noresults" hidden>${esc(ui().noResults)}</p></div>`,
   };
+
+  /* ---------- helpers for interactive blocks ---------- */
+  function checks(key) { return (state.check && state.check[key]) || {}; }
+  function checklistHtml(key, items) {
+    const done = checks(key);
+    return h("div", "checklist", items.map((x, i) =>
+      `<label class="chk${done[i] ? " done" : ""}"><input type="checkbox" data-check="${esc(key)}" data-i="${i}"${done[i] ? " checked" : ""}> <span>${t(x)}</span></label>`).join(""));
+  }
+  function simState(id) {
+    state.sim = state.sim || {};
+    return state.sim[id] || { node: "start", score: 0, log: [] };
+  }
+  function findBlock(type, pred) {
+    for (const s of C.sections) for (const b of s.blocks) if (b.type === type && pred(b)) return b;
+    return null;
+  }
+  function calcOut(b) {
+    const v = Object.assign({}, ...b.inputs.map((x) => ({ [x.id]: x.value })), (state.calc && state.calc[b.key]) || {});
+    const n = (k) => Math.max(0, Number(v[k]) || 0);
+    const hours = (n("tickets") * n("min") + n("reopen") * n("reopenMin")) / 60;
+    const eur = hours * n("rate");
+    const fmt = (x) => Math.round(x).toLocaleString(lang === "fr" ? "fr-BE" : "nl-BE");
+    return h("div", "stats",
+      h("div", "stat", h("strong", "", `${fmt(hours)} ${lang === "fr" ? "h" : "u"}`) + h("span", "", esc(ui().perMonth))) +
+      h("div", "stat", h("strong", "", `€ ${fmt(eur)}`) + h("span", "", esc(ui().perMonth))) +
+      h("div", "stat", h("strong", "", `€ ${fmt(eur * 12)}`) + h("span", "", esc(ui().perYear))) +
+      h("div", "stat", h("strong", "", `${fmt((hours * 12) / 7.6)}`) + h("span", "", lang === "fr" ? "jours de travail / an" : "werkdagen / jaar")));
+  }
+  const rerender = () => { const y = scrollY; render(); scrollTo(0, y); };
 
   /* ---------- page ---------- */
   function render() {
@@ -197,6 +313,25 @@
       a.href = URL.createObjectURL(blob);
       a.download = `te-intec-voortgang-${new Date().toISOString().slice(0, 10)}.json`;
       a.click(); URL.revokeObjectURL(a.href);
+    } else if (el.dataset.sim) {
+      const sc = findBlock("sim", () => true).items.find((x) => x.id === el.dataset.sim);
+      const st = simState(sc.id);
+      const node = sc.nodes[st.node];
+      const o = node && node.options && node.options[Number(el.dataset.opt)];
+      if (!o) return;
+      state.sim[sc.id] = { node: o.next, score: st.score + o.pts, log: st.log.concat([{ fb: o.fb, pts: o.pts }]) };
+      save(); rerender();
+    } else if (el.dataset.simreset) {
+      if (state.sim) delete state.sim[el.dataset.simreset];
+      save(); rerender();
+    } else if (el.dataset.quiz) {
+      state.quiz = state.quiz || {};
+      const grp = (state.quiz[el.dataset.quiz] = state.quiz[el.dataset.quiz] || {});
+      grp[el.dataset.q] = Number(el.dataset.a);
+      save(); rerender();
+    } else if (el.dataset.quizreset) {
+      if (state.quiz) delete state.quiz[el.dataset.quizreset];
+      save(); rerender();
     } else if (el.dataset.copy != null) {
       navigator.clipboard && navigator.clipboard.writeText(el.dataset.copy).then(() => {
         const old = el.textContent; el.textContent = "✓"; setTimeout(() => (el.textContent = old), 1200);
@@ -211,10 +346,25 @@
       const grp = (state.plan[cb.dataset.plan] = state.plan[cb.dataset.plan] || {});
       if (cb.checked) grp[cb.dataset.week] = true; else delete grp[cb.dataset.week];
       save(); const y = scrollY; render(); scrollTo(0, y);
+    } else if (cb.dataset && cb.dataset.check) {
+      state.check = state.check || {};
+      const grp = (state.check[cb.dataset.check] = state.check[cb.dataset.check] || {});
+      if (cb.checked) grp[cb.dataset.i] = true; else delete grp[cb.dataset.i];
+      save(); rerender();
     }
   });
 
   document.addEventListener("input", (e) => {
+    if (e.target.dataset && e.target.dataset.calc) {
+      const key = e.target.dataset.calc;
+      state.calc = state.calc || {};
+      (state.calc[key] = state.calc[key] || {})[e.target.dataset.id] = e.target.value;
+      save();
+      const b = findBlock("calc", (x) => x.key === key);
+      const out = document.querySelector(`[data-calcout="${key}"]`);
+      if (b && out) out.innerHTML = calcOut(b);
+      return;
+    }
     if (!e.target.classList.contains("gsearch")) return;
     const q = e.target.value.trim().toLowerCase();
     const rows = document.querySelectorAll(".gloss tbody tr");
