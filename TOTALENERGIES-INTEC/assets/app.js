@@ -265,6 +265,16 @@
         h("div", "tools", `<button type="button" data-quizreset="${b.key}">${esc(ui().reset)}</button> <small>${esc(ui().saved)}</small>`);
     },
 
+    tracker: (b) => {
+      const v = (state.calc && state.calc[b.key]) || {};
+      return (b.heading ? h("h3", "", t(b.heading)) : "") +
+        `<div class="table-wrap"><table class="tracker"><thead><tr>${b.head.map((c) => h("th", "", t(c))).join("")}</tr></thead><tbody>` +
+        b.rows.map((r) => `<tr><th>${r.link ? `<a href="#${r.link}">${t(r.label)}</a>` : t(r.label)}</th>` +
+          `<td><input type="number" min="0" step="1" inputmode="numeric" data-calc="${b.key}" data-id="${r.id}" value="${esc(v[r.id] ?? "")}" aria-label="${esc(t(r.label))}"></td>` +
+          `<td>${r.ref != null ? esc(r.ref.toLocaleString(lang === "fr" ? "fr-BE" : "nl-BE")) : "—"}</td></tr>`).join("") +
+        `</tbody></table></div><div class="calc-out" data-trackout="${b.key}">${trackOut(b)}</div>`;
+    },
+
     glossary: (b) =>
       `<input type="search" class="gsearch" placeholder="${esc(ui().search)}" aria-label="${esc(ui().search)}">` +
       `<div class="table-wrap"><table class="gloss"><thead><tr><th>NL</th><th>FR</th><th>EN</th><th>${lang === "fr" ? "Définition" : "Uitleg"}</th></tr></thead><tbody>` +
@@ -320,6 +330,34 @@
     el.scrollIntoView();
   }
   window.addEventListener("hashchange", openHash);
+  function trackOut(b) {
+    const v = (state.calc && state.calc[b.key]) || {};
+    const num = (k) => Math.max(0, Number(v[k]) || 0);
+    const fmt = (x) => Math.round(x).toLocaleString(lang === "fr" ? "fr-BE" : "nl-BE");
+    const pct = (x) => `${(Math.round(x * 10) / 10).toLocaleString(lang === "fr" ? "fr-BE" : "nl-BE")} %`;
+    if (b.mode === "kpi") {
+      return h("div", "stats", b.kpis.map((k) => {
+        const d = num(k.den), val = d ? (num(k.num) / d) * 100 : null;
+        const delta = val == null || k.ref == null ? "" : ` (${lang === "fr" ? "groupe" : "groep"} ${k.ref} %)`;
+        return h("div", "stat", h("strong", "", val == null ? "—" : pct(val)) + h("span", "", esc(t(k.label)) + esc(delta)));
+      }).join(""));
+    }
+    const total = b.rows.reduce((a, r) => a + num(r.id), 0);
+    if (!total) return h("p", "note", esc(t(b.empty)));
+    const refTot = b.rows.reduce((a, r) => a + (r.ref || 0), 0);
+    const ranked = b.rows.map((r) => ({ r, n: num(r.id) })).filter((x) => x.n).sort((a, c) => c.n - a.n);
+    let cum = 0;
+    const lines = ranked.map((x, i) => {
+      const share = (x.n / total) * 100; cum += share;
+      const g = x.r.ref && refTot ? (x.r.ref / refTot) * 100 : null;
+      const flag = g != null && share - g >= 3 ? ` <span class="pill hot">${lang === "fr" ? "spécifique BE" : "BE-specifiek"}</span>` : "";
+      return `<li><span class="bar" style="width:${Math.max(2, share)}%"></span><b>${i + 1}. ${t(x.r.label)}</b> — ${fmt(x.n)} · ${pct(share)}` +
+        (g != null ? ` <small>(${lang === "fr" ? "groupe" : "groep"} ${pct(g)})</small>` : "") + flag +
+        (i === 2 ? ` <small>← top 3 = ${pct(cum)}</small>` : "") + `</li>`;
+    }).join("");
+    return h("div", "stats", h("div", "stat", h("strong", "", fmt(total)) + h("span", "", lang === "fr" ? "total Belgique" : "totaal België"))) +
+      h("ol", "pareto", lines);
+  }
   const rerender = () => {
     const y = scrollY;
     const open = [...document.querySelectorAll("details")].map((d) => d.open);
@@ -457,6 +495,9 @@
       const b = findBlock("calc", (x) => x.key === key);
       const out = document.querySelector(`[data-calcout="${key}"]`);
       if (b && out) out.innerHTML = calcOut(b);
+      const tb = findBlock("tracker", (x) => x.key === key);
+      const tout = document.querySelector(`[data-trackout="${key}"]`);
+      if (tb && tout) tout.innerHTML = trackOut(tb);
       return;
     }
     if (e.target.classList.contains("psearch")) { probQ = e.target.value; filterProblems(); return; }
