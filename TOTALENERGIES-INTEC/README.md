@@ -20,7 +20,7 @@
 | 07 | Processen (ITIL, P1–P4, onboarding, offboarding, CMDB) | Processus (ITIL, P1–P4, onboarding, offboarding, CMDB) |
 | 08 | **Procesmodel** (6 procesfamilies + RACI) | **Cartographie des processus** (6 familles + RACI) |
 | 09 | **14 protocollen (SOP's)** om af te vinken | **14 protocoles (SOP)** à cocher |
-| 10 | **Procesmodellen (BPMN)**: 14 interactieve diagrammen met swimlanes, beslissingen en wachttijden; per stap werkwijze, nagebouwd scherm, document/veld en risico; PDF NL/FR in `docs/` | **Modèles de processus (BPMN)** : 14 diagrammes interactifs avec couloirs, décisions et délais ; par étape méthode, écran reconstitué, document/champ et risque ; PDF NL/FR dans `docs/` |
+| 10 | **Procesmodellen (BPMN)**: 14 interactieve diagrammen met swimlanes, beslissingen en wachttijden; per stap werkwijze, nagebouwd scherm, document/veld en risico; PDF NL/FR in `docs/`; **🇧🇪 BE-versie** per protocol (taal, feestdagen, GDPR/GBA, NIS2/CCB, CAO 81, WEEE, welzijn op het werk) | **Modèles de processus (BPMN)** : 14 diagrammes interactifs avec couloirs, décisions et délais ; par étape méthode, écran reconstitué, document/champ et risque ; PDF NL/FR dans `docs/` ; **🇧🇪 version BE** par protocole (langue, jours fériés, RGPD/APD, NIS2/CCB, CCT 81, DEEE, bien-être au travail) |
 | 11 | Problemen & oplossingen (6 cases) | Problèmes & solutions (6 cas) |
 | 12 | **Probleembibliotheek**: 25 incidenten met diagnose, commando's, oplossing, escalatie, SOP, INTEC-module, lab en snelle check; filter + zoeken | **Bibliothèque des problèmes** : 25 incidents avec diagnostic, commandes, solution, escalade, SOP, module INTEC, lab et test rapide ; filtre + recherche |
 | 13 | **Incident-simulator** (keuzes + score) | **Simulateur d'incidents** (choix + score) |
@@ -68,7 +68,7 @@ https://mohammmedlub.github.io/cyber/TOTALENERGIES-INTEC/
 
 ## Inhoud aanpassen / Modifier le contenu
 
-Alle teksten staan in `assets/content.js`, `assets/content-pro.js`, `assets/content-problems.js` en `assets/content-bpmn.js`. Elke tekst is `L(\`Nederlands\`, \`Français\`)`. Pas daar aan; de pagina past zich automatisch aan.
+Alle teksten staan in `assets/content.js`, `assets/content-pro.js`, `assets/content-problems.js`, `assets/content-bpmn.js` en `assets/content-bpmn-be.js`. Elke tekst is `L(\`Nederlands\`, \`Français\`)`. Pas daar aan; de pagina past zich automatisch aan.
 
 Toutes les textes sont dans `assets/content.js`, au format `L(\`néerlandais\`, \`français\`)`.
 
@@ -93,4 +93,4 @@ Ce dépôt est **public**. Aucune donnée interne (noms, e-mails, numéros d'app
 
 ## PDF's opnieuw maken / Régénérer les PDF
 
-Open `index.html?print=bpmn,protocollen&lang=nl` (of `lang=fr`) en druk af naar PDF (liggend/paysage). Zo krijg je alle diagrammen met elke stap uitgeklapt.
+Open `index.html?print=bpmn,protocollen&lang=nl` (of `lang=fr`) en druk af naar PDF (liggend/paysage). Zo krijg je alle diagrammen met elke stap uitgeklapt. Voeg `&be=1` toe voor de BE-versie.

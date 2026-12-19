@@ -365,6 +365,8 @@
   /* ---------- BPMN ---------- */
   const PRINT = new URLSearchParams(location.search).get("print");
   const bpSel = {};
+  const beOn = () => (PRINT ? new URLSearchParams(location.search).get("be") === "1" : !!state.bpBE);
+  const beNote = (p, id) => (beOn() && p.be && p.be.n && p.be.n[id]) || null;
   const wrapTxt = (str, n, max = 3) => {
     const out = []; let line = "";
     String(str).split(/\s+/).forEach((w) => { if ((line + " " + w).trim().length > n && line) { out.push(line); line = w; } else line = (line + " " + w).trim(); });
@@ -419,6 +421,7 @@
       g += `<g class="bnode${on}${ok}" data-bp="${p.id}" data-bnode="${n.id}" tabindex="0" role="button" aria-label="${esc(t(n.label))}">${shape}` +
         lines.map((l, j) => `<text class="ntx" x="${x}" y="${ty0 + j * 13}">${esc(l)}</text>`).join("") +
         (n.icon && n.type === "task" ? `<text class="nic" x="${x - NW / 2 + 9}" y="${y - NH / 2 + 15}">${n.icon}</text>` : "") +
+        (beNote(p, n.id) ? `<text class="nbe" x="${x + (n.type === "task" ? NW / 2 - 12 : 16)}" y="${y + (n.type === "task" ? NH / 2 - 5 : 18)}">🇧🇪</text>` : "") +
         (done[i] ? `<text class="nok" x="${x + (n.type === "task" ? NW / 2 - 10 : 14)}" y="${y - (n.type === "task" ? NH / 2 - 14 : 12)}">✓</text>` : "") + `</g>`;
     });
     return g + `</svg>`;
@@ -448,6 +451,7 @@
         (n.screen ? h("div", "field wide", h("b", "", esc(ui().screenLbl)) + screenHtml(n.screen)) : "") +
         (n.docs ? h("div", "field intec", h("b", "", esc(ui().docsLbl)) + h("p", "", t(n.docs))) : "") +
         (n.risk ? h("div", "field warn", h("b", "", esc(ui().riskLbl)) + h("p", "", t(n.risk))) : "") +
+        (beNote(p, n.id) ? h("div", "field wide be", h("b", "", "🇧🇪 " + esc(ui().beLbl)) + h("ul", "", beNote(p, n.id).map((x) => h("li", "", t(x))).join(""))) : "") +
         (PRINT ? "" : h("div", "field wide", `<label class="chk${done[i] ? " done" : ""}"><input type="checkbox" data-check="bp_${p.id}" data-i="${i}"${done[i] ? " checked" : ""}> <span>${esc(ui().stepDone)}</span></label>`))));
   }
   function bpmnInner(b, p) {
@@ -459,7 +463,9 @@
       h("p", "", t(p.desc)) +
       h("div", "bpmeta", (p.sop ? `<a class="tag" href="#${p.sop}">${esc(ui().protocolLbl)} ${esc(p.sop.toUpperCase().replace("SOP", "SOP-"))}</a> ` : "") +
         (p.kpi ? `<span class="tag">KPI: ${esc(t(p.kpi))}</span> ` : "") + (p.mods || []).map((m) => `<span class="tag">${esc(m)}</span>`).join(" "));
-    const svg = `<div class="bpwrap">${bpmnSvg(b, p, PRINT ? null : sel)}</div>` +
+    const beSum = beOn() && p.be && p.be.sum ? h("div", "callout be", h("b", "", "🇧🇪 " + esc(ui().beSum)) + h("ul", "", p.be.sum.map((x) => h("li", "", t(x))).join(""))) : "";
+    const beBtn = PRINT || !p.be ? "" : `<button type="button" class="bebtn${beOn() ? " on" : ""}" data-bpbe="1" aria-pressed="${beOn()}">🇧🇪 ${esc(beOn() ? ui().beOff : ui().beOnLbl)}</button>`;
+    const svg = beBtn + beSum + `<div class="bpwrap">${bpmnSvg(b, p, PRINT ? null : sel)}</div>` +
       `<p class="note">${esc(ui().bpHint)}</p>`;
     if (PRINT) return head + svg + p.nodes.map((x, k) => bpmnStep(b, p, x, k)).join("");
     const nav = h("div", "tools",
@@ -588,6 +594,12 @@
       state.quiz = state.quiz || {};
       (state.quiz[el.dataset.pq] = state.quiz[el.dataset.pq] || {})[el.dataset.pid] = Number(el.dataset.a);
       save(); rerender();
+    } else if (el.dataset.bpbe) {
+      state.bpBE = !state.bpBE; save();
+      const card = el.closest(".bp"), top = card ? card.getBoundingClientRect().top : 0;
+      document.querySelectorAll(".bp").forEach((c) => { const b = findBlock("bpmn", (x) => x.items.some((q) => "bp-" + q.id === c.id)); const p = b && b.items.find((q) => "bp-" + q.id === c.id); if (p) c.innerHTML = bpmnInner(b, p); });
+      if (card) scrollBy(0, card.getBoundingClientRect().top - top);
+      const nb = card && card.querySelector("[data-bpbe]"); if (nb) nb.focus();
     } else if (el.dataset.bpnav) {
       const b = findBlock("bpmn", (x) => x.items.some((p) => p.id === el.dataset.bpnav));
       const p = b.items.find((x) => x.id === el.dataset.bpnav);
