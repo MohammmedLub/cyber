@@ -275,6 +275,10 @@
         `</tbody></table></div><div class="calc-out" data-trackout="${b.key}">${trackOut(b)}</div>`;
     },
 
+    bpmn: (b) =>
+      (b.map ? bpmnMap(b) : "") +
+      h("div", "bpmns", b.items.map((p) => `<div class="card bp" id="bp-${p.id}">${bpmnInner(b, p)}</div>`).join("")),
+
     glossary: (b) =>
       `<input type="search" class="gsearch" placeholder="${esc(ui().search)}" aria-label="${esc(ui().search)}">` +
       `<div class="table-wrap"><table class="gloss"><thead><tr><th>NL</th><th>FR</th><th>EN</th><th>${lang === "fr" ? "Définition" : "Uitleg"}</th></tr></thead><tbody>` +
@@ -358,6 +362,123 @@
     return h("div", "stats", h("div", "stat", h("strong", "", fmt(total)) + h("span", "", lang === "fr" ? "total Belgique" : "totaal België"))) +
       h("ol", "pareto", lines);
   }
+  /* ---------- BPMN ---------- */
+  const PRINT = new URLSearchParams(location.search).get("print");
+  const bpSel = {};
+  const wrapTxt = (str, n, max = 3) => {
+    const out = []; let line = "";
+    String(str).split(/\s+/).forEach((w) => { if ((line + " " + w).trim().length > n && line) { out.push(line); line = w; } else line = (line + " " + w).trim(); });
+    if (line) out.push(line);
+    if (out.length > max) { out.length = max; out[max - 1] += "…"; }
+    return out;
+  };
+  function bpmnMap(b) {
+    return h("div", "bpmap", b.map.map((m, i) =>
+      `${i ? '<span class="arrow" aria-hidden="true">→</span>' : ""}<a class="bpstage" href="#bp-${m.to}"><b>${esc(t(m.title))}</b><small>${esc(t(m.text))}</small></a>`).join(""));
+  }
+  function bpmnSvg(b, p, sel) {
+    const LW = 112, LH = 100, CW = 158, NW = 128, NH = 54;
+    const cols = Math.max(...p.nodes.map((n) => n.c)) + 1;
+    const W = LW + cols * CW + 12, H = p.lanes.length * LH;
+    const lane = (k) => p.lanes.indexOf(k);
+    const cx = (n) => LW + n.c * CW + CW / 2, cy = (n) => lane(n.lane) * LH + LH / 2;
+    const half = (n) => (n.type === "task" ? NW / 2 : n.type === "gw" ? 22 : 18);
+    const byId = Object.fromEntries(p.nodes.map((n) => [n.id, n]));
+    const done = checks("bp_" + p.id);
+    let g = `<svg class="bpsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(t(p.title))}">` +
+      `<defs><marker id="ah-${p.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs>`;
+    p.lanes.forEach((k, i) => {
+      g += `<rect class="lane${i % 2 ? " alt" : ""}" x="0" y="${i * LH}" width="${W}" height="${LH}"/>` +
+        `<rect class="lanehd" x="0" y="${i * LH}" width="${LW - 8}" height="${LH}"/>` +
+        wrapTxt(t(b.lanes[k]), 13, 4).map((l, j, a) => `<text class="lanetx" x="${(LW - 8) / 2}" y="${i * LH + LH / 2 + (j - (a.length - 1) / 2) * 14 + 4}">${esc(l)}</text>`).join("");
+    });
+    p.edges.forEach(([a, z, lbl]) => {
+      const A = byId[a], Z = byId[z]; if (!A || !Z) return;
+      let d, lx, ly;
+      if (Z.c > A.c) {
+        const sx = cx(A) + half(A), sy = cy(A), tx = cx(Z) - half(Z), ty = cy(Z);
+        if (sy === ty) { d = `M${sx},${sy} H${tx}`; lx = (sx + tx) / 2; ly = sy - 6; }
+        else { const mx = tx - 16; d = `M${sx},${sy} H${mx} V${ty} H${tx}`; lx = mx - 4; ly = (sy + ty) / 2; }
+      } else {
+        const by = Math.max(cy(A), cy(Z)) + LH / 2 - 8;
+        d = `M${cx(A)},${cy(A) + (A.type === "task" ? NH / 2 : half(A))} V${by} H${cx(Z)} V${cy(Z) + (Z.type === "task" ? NH / 2 : half(Z))}`;
+        lx = (cx(A) + cx(Z)) / 2; ly = by - 4;
+      }
+      g += `<path class="edge" d="${d}" marker-end="url(#ah-${p.id})"/>` + (lbl ? `<text class="edgetx" x="${lx}" y="${ly}">${esc(t(lbl))}</text>` : "");
+    });
+    p.nodes.forEach((n, i) => {
+      const x = cx(n), y = cy(n), on = n.id === sel ? " sel" : "", ok = done[i] ? " ok" : "";
+      let shape = "";
+      if (n.type === "start") shape = `<circle class="ev start" cx="${x}" cy="${y}" r="18"/>`;
+      else if (n.type === "end") shape = `<circle class="ev end" cx="${x}" cy="${y}" r="18"/>`;
+      else if (n.type === "timer") shape = `<circle class="ev timer" cx="${x}" cy="${y}" r="18"/><circle class="ev timer" cx="${x}" cy="${y}" r="13"/><path class="clock" d="M${x},${y - 8} V${y} H${x + 6}"/>`;
+      else if (n.type === "gw") shape = `<path class="gw" d="M${x},${y - 22} L${x + 22},${y} L${x},${y + 22} L${x - 22},${y} z"/><text class="gwx" x="${x}" y="${y + 5}">×</text>`;
+      else shape = `<rect class="task" x="${x - NW / 2}" y="${y - NH / 2}" width="${NW}" height="${NH}" rx="9"/>`;
+      const lines = (n.type === "task" ? wrapTxt(t(n.label), 19) : wrapTxt(t(n.label), 21, 2));
+      const ty0 = n.type === "task" ? y - ((lines.length - 1) * 13) / 2 + 4 : y + 32;
+      g += `<g class="bnode${on}${ok}" data-bp="${p.id}" data-bnode="${n.id}" tabindex="0" role="button" aria-label="${esc(t(n.label))}">${shape}` +
+        lines.map((l, j) => `<text class="ntx" x="${x}" y="${ty0 + j * 13}">${esc(l)}</text>`).join("") +
+        (n.icon && n.type === "task" ? `<text class="nic" x="${x - NW / 2 + 9}" y="${y - NH / 2 + 15}">${n.icon}</text>` : "") +
+        (done[i] ? `<text class="nok" x="${x + (n.type === "task" ? NW / 2 - 10 : 14)}" y="${y - (n.type === "task" ? NH / 2 - 14 : 12)}">✓</text>` : "") + `</g>`;
+    });
+    return g + `</svg>`;
+  }
+  function screenHtml(sc) {
+    if (!sc) return "";
+    let body = "";
+    if (sc.kind === "grid") {
+      body = `<div class="table-wrap"><table class="sgrid"><thead><tr>${sc.head.map((c, i) => `<th${(sc.hl || []).includes(i) ? ' class="hl"' : ""}>${esc(t(c))}</th>`).join("")}</tr></thead><tbody>` +
+        sc.rows.map((r) => `<tr>${r.map((c, i) => `<td${(sc.hl || []).includes(i) ? ' class="hl"' : ""}>${esc(t(c))}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
+    } else if (sc.kind === "term") {
+      body = `<pre class="sterm">${sc.lines.map((l) => esc(t(l))).join("\n")}</pre>`;
+    } else {
+      body = `<div class="sform">${(sc.fields || []).map(([k, v, hl]) => `<div class="sf${hl ? " hl" : ""}"><span>${esc(t(k))}</span><b>${esc(t(v))}</b></div>`).join("")}</div>`;
+    }
+    const btns = (sc.buttons || []).map((x, i) => `<span class="sbtn${i === 0 ? " pri" : ""}">${esc(t(x))}</span>`).join("");
+    return `<figure class="screen"><div class="sbar"><i></i><i></i><i></i><span>${esc(t(sc.app))}</span></div>` +
+      (sc.title ? h("div", "stitle", esc(t(sc.title))) : "") + body + (btns ? h("div", "sbtns", btns) : "") +
+      `<figcaption>${esc(ui().mock)}</figcaption></figure>`;
+  }
+  function bpmnStep(b, p, n, i) {
+    const done = checks("bp_" + p.id);
+    return h("div", "bpstep",
+      h("div", "bphead", `<span class="pill">${esc(ui().step)} ${i + 1}/${p.nodes.length}</span> <span class="tag">${esc(t(b.lanes[n.lane]))}</span> <b>${esc(t(n.label))}</b>`) +
+      h("div", "case-body",
+        (n.how ? h("div", "field wide", h("b", "", esc(ui().how)) + h("ol", "steps-sm", n.how.map((x) => h("li", "", t(x))).join(""))) : "") +
+        (n.screen ? h("div", "field wide", h("b", "", esc(ui().screenLbl)) + screenHtml(n.screen)) : "") +
+        (n.docs ? h("div", "field intec", h("b", "", esc(ui().docsLbl)) + h("p", "", t(n.docs))) : "") +
+        (n.risk ? h("div", "field warn", h("b", "", esc(ui().riskLbl)) + h("p", "", t(n.risk))) : "") +
+        (PRINT ? "" : h("div", "field wide", `<label class="chk${done[i] ? " done" : ""}"><input type="checkbox" data-check="bp_${p.id}" data-i="${i}"${done[i] ? " checked" : ""}> <span>${esc(ui().stepDone)}</span></label>`))));
+  }
+  function bpmnInner(b, p) {
+    const sel = bpSel[p.id] || p.nodes[0].id;
+    const i = p.nodes.findIndex((n) => n.id === sel);
+    const done = checks("bp_" + p.id);
+    const n = p.nodes.filter((_, k) => done[k]).length;
+    const head = h("h3", "", `${esc(t(p.title))} <span class="pill">${n}/${p.nodes.length}</span>`) +
+      h("p", "", t(p.desc)) +
+      h("div", "bpmeta", (p.sop ? `<a class="tag" href="#${p.sop}">${esc(ui().protocolLbl)} ${esc(p.sop.toUpperCase().replace("SOP", "SOP-"))}</a> ` : "") +
+        (p.kpi ? `<span class="tag">KPI: ${esc(t(p.kpi))}</span> ` : "") + (p.mods || []).map((m) => `<span class="tag">${esc(m)}</span>`).join(" "));
+    const svg = `<div class="bpwrap">${bpmnSvg(b, p, PRINT ? null : sel)}</div>` +
+      `<p class="note">${esc(ui().bpHint)}</p>`;
+    if (PRINT) return head + svg + p.nodes.map((x, k) => bpmnStep(b, p, x, k)).join("");
+    const nav = h("div", "tools",
+      `<button type="button" data-bpnav="${p.id}" data-d="-1"${i <= 0 ? " disabled" : ""}>◀ ${esc(ui().prev)}</button> ` +
+      `<button type="button" data-bpnav="${p.id}" data-d="1"${i >= p.nodes.length - 1 ? " disabled" : ""}>${esc(ui().next)} ▶</button>`);
+    return head + svg + nav + bpmnStep(b, p, p.nodes[i], i);
+  }
+  function bpmnSelect(pid, nid) {
+    const b = findBlock("bpmn", (x) => x.items.some((p) => p.id === pid));
+    const p = b && b.items.find((x) => x.id === pid);
+    if (!p) return;
+    bpSel[pid] = nid;
+    const el = document.getElementById("bp-" + pid);
+    if (el) el.innerHTML = bpmnInner(b, p);
+  }
+  document.addEventListener("keydown", (e) => {
+    const g = e.target.closest && e.target.closest("[data-bnode]");
+    if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); bpmnSelect(g.dataset.bp, g.dataset.bnode); }
+  });
   const rerender = () => {
     const y = scrollY;
     const open = [...document.querySelectorAll("details")].map((d) => d.open);
@@ -392,6 +513,14 @@
         h("p", "disclaimer", esc(u.disclaimer)) + `</div></footer>`;
 
     filterProblems();
+    if (PRINT) {
+      const keep = PRINT.split(",");
+      document.querySelectorAll("main section").forEach((x) => { if (!keep.includes(x.id)) x.remove(); });
+      document.querySelectorAll(".toc, .tools, .bar .actions").forEach((x) => x.remove());
+      document.querySelectorAll("details").forEach((d) => (d.open = true));
+      document.body.classList.add("printmode");
+      return;
+    }
     openHash();
     spy();
   }
@@ -412,6 +541,8 @@
 
   /* ---------- events (delegated, survive re-render) ---------- */
   document.addEventListener("click", (e) => {
+    const g = e.target.closest("[data-bnode]");
+    if (g) { bpmnSelect(g.dataset.bp, g.dataset.bnode); return; }
     const el = e.target.closest("button");
     if (!el) return;
     if (el.id === "lang") {
@@ -457,6 +588,11 @@
       state.quiz = state.quiz || {};
       (state.quiz[el.dataset.pq] = state.quiz[el.dataset.pq] || {})[el.dataset.pid] = Number(el.dataset.a);
       save(); rerender();
+    } else if (el.dataset.bpnav) {
+      const b = findBlock("bpmn", (x) => x.items.some((p) => p.id === el.dataset.bpnav));
+      const p = b.items.find((x) => x.id === el.dataset.bpnav);
+      const i = p.nodes.findIndex((n) => n.id === (bpSel[p.id] || p.nodes[0].id)) + Number(el.dataset.d);
+      if (p.nodes[i]) bpmnSelect(p.id, p.nodes[i].id);
     } else if (el.dataset.pmod) {
       probMod = el.dataset.pmod;
       document.querySelectorAll("[data-pmod]").forEach((x) => x.classList.toggle("right", x.dataset.pmod === probMod));

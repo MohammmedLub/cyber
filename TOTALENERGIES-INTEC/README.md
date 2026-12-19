@@ -19,20 +19,21 @@
 | 06 | IT-landschap & systemen + levenscyclus laptop | Paysage IT & systèmes + cycle de vie du portable |
 | 07 | Processen (ITIL, P1–P4, onboarding, offboarding, CMDB) | Processus (ITIL, P1–P4, onboarding, offboarding, CMDB) |
 | 08 | **Procesmodel** (6 procesfamilies + RACI) | **Cartographie des processus** (6 familles + RACI) |
-| 09 | **13 protocollen (SOP's)** om af te vinken | **13 protocoles (SOP)** à cocher |
-| 10 | Problemen & oplossingen (6 cases) | Problèmes & solutions (6 cas) |
-| 11 | **Probleembibliotheek**: 25 incidenten met diagnose, commando's, oplossing, escalatie, SOP, INTEC-module, lab en snelle check; filter + zoeken | **Bibliothèque des problèmes** : 25 incidents avec diagnostic, commandes, solution, escalade, SOP, module INTEC, lab et test rapide ; filtre + recherche |
-| 12 | **Incident-simulator** (keuzes + score) | **Simulateur d'incidents** (choix + score) |
-| 13 | Mensen & netwerk | Personnes & réseau |
-| 14 | INTEC ↔ TotalEnergies (POP-modules, 3-luik) | INTEC ↔ TotalEnergies (modules POP, 3 volets) |
-| 15 | **Labs per INTEC-module** (bewijs voor portfolio) | **Labs par module INTEC** (preuve pour portfolio) |
-| 16 | Competenties (interactief) | Compétences (interactif) |
-| 17 | **Skill-check** (12 vragen, score per module) | **Test de compétences** (12 questions, score par module) |
-| 18 | Leerplan 12 weken | Plan de 12 semaines |
-| 19 | **Business case** + waardecalculator + pitch | **Business case** + calculateur de valeur + pitch |
-| 20 | **Doelen**: C1 NL/FR/EN, certificaten, doelrollen | **Objectifs** : C1 NL/FR/EN, certifications, postes visés |
-| 21 | Klaar voor het gesprek (pitch + STAR) | Prêt pour l'entretien (pitch + STAR) |
-| 22 | Woordenlijst NL/FR/EN | Glossaire NL/FR/EN |
+| 09 | **14 protocollen (SOP's)** om af te vinken | **14 protocoles (SOP)** à cocher |
+| 10 | **Procesmodellen (BPMN)**: 14 interactieve diagrammen met swimlanes, beslissingen en wachttijden; per stap werkwijze, nagebouwd scherm, document/veld en risico; PDF NL/FR in `docs/` | **Modèles de processus (BPMN)** : 14 diagrammes interactifs avec couloirs, décisions et délais ; par étape méthode, écran reconstitué, document/champ et risque ; PDF NL/FR dans `docs/` |
+| 11 | Problemen & oplossingen (6 cases) | Problèmes & solutions (6 cas) |
+| 12 | **Probleembibliotheek**: 25 incidenten met diagnose, commando's, oplossing, escalatie, SOP, INTEC-module, lab en snelle check; filter + zoeken | **Bibliothèque des problèmes** : 25 incidents avec diagnostic, commandes, solution, escalade, SOP, module INTEC, lab et test rapide ; filtre + recherche |
+| 13 | **Incident-simulator** (keuzes + score) | **Simulateur d'incidents** (choix + score) |
+| 14 | Mensen & netwerk | Personnes & réseau |
+| 15 | INTEC ↔ TotalEnergies (POP-modules, 3-luik) | INTEC ↔ TotalEnergies (modules POP, 3 volets) |
+| 16 | **Labs per INTEC-module** (bewijs voor portfolio) | **Labs par module INTEC** (preuve pour portfolio) |
+| 17 | Competenties (interactief) | Compétences (interactif) |
+| 18 | **Skill-check** (12 vragen, score per module) | **Test de compétences** (12 questions, score par module) |
+| 19 | Leerplan 12 weken | Plan de 12 semaines |
+| 20 | **Business case** + waardecalculator + pitch | **Business case** + calculateur de valeur + pitch |
+| 21 | **Doelen**: C1 NL/FR/EN, certificaten, doelrollen | **Objectifs** : C1 NL/FR/EN, certifications, postes visés |
+| 22 | Klaar voor het gesprek (pitch + STAR) | Prêt pour l'entretien (pitch + STAR) |
+| 23 | Woordenlijst NL/FR/EN | Glossaire NL/FR/EN |
 
 Taal kiezen / choisir la langue: knop rechtsboven, of `index.html?lang=nl` / `index.html?lang=fr`.
 
@@ -67,7 +68,7 @@ https://mohammmedlub.github.io/cyber/TOTALENERGIES-INTEC/
 
 ## Inhoud aanpassen / Modifier le contenu
 
-Alle teksten staan in `assets/content.js`, `assets/content-pro.js` en `assets/content-problems.js`. Elke tekst is `L(\`Nederlands\`, \`Français\`)`. Pas daar aan; de pagina past zich automatisch aan.
+Alle teksten staan in `assets/content.js`, `assets/content-pro.js`, `assets/content-problems.js` en `assets/content-bpmn.js`. Elke tekst is `L(\`Nederlands\`, \`Français\`)`. Pas daar aan; de pagina past zich automatisch aan.
 
 Toutes les textes sont dans `assets/content.js`, au format `L(\`néerlandais\`, \`français\`)`.
 
@@ -88,3 +89,8 @@ Ce dépôt est **public**. Aucune donnée interne (noms, e-mails, numéros d'app
 - Antwerp platform — https://totalenergies.com/company/projects/oil/antwerp-refining-petrochemical-platform-belgium
 - Form 20-F FY2025 (SEC) — https://www.sec.gov/Archives/edgar/data/879764/000110465926035876/tot-20251231xex15d1.htm
 - INTEC BRUSSEL — POP *Cybersecurity Engineer*, procedure 3-luik, cursus Sociale vaardigheden (cursusmateriaal, niet publiek gedeeld / supports de cours, non publiés)
+
+
+## PDF's opnieuw maken / Régénérer les PDF
+
+Open `index.html?print=bpmn,protocollen&lang=nl` (of `lang=fr`) en druk af naar PDF (liggend/paysage). Zo krijg je alle diagrammen met elke stap uitgeklapt.
