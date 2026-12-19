@@ -479,19 +479,31 @@
     if (!p) return;
     bpSel[pid] = nid;
     const el = document.getElementById("bp-" + pid);
-    if (el) el.innerHTML = bpmnInner(b, p);
+    if (el) keepFocus(() => { el.innerHTML = bpmnInner(b, p); });
   }
   document.addEventListener("keydown", (e) => {
     const g = e.target.closest && e.target.closest("[data-bnode]");
     if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); bpmnSelect(g.dataset.bp, g.dataset.bnode); }
   });
-  const rerender = () => {
+  /* Keep keyboard focus on the same control after part of the page is re-rendered. */
+  const focusKey = (el) => {
+    if (!el || el === document.body || !el.attributes) return null;
+    const attrs = [...el.attributes].filter((a) => a.name.startsWith("data-") || a.name === "id");
+    return attrs.length ? el.tagName.toLowerCase() + attrs.map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join("") : null;
+  };
+  const keepFocus = (fn) => {
+    const key = focusKey(document.activeElement);
+    fn();
+    const el = key && document.querySelector(key);
+    if (el) el.focus({ preventScroll: true });
+  };
+  const rerender = () => keepFocus(() => {
     const y = scrollY;
     const open = [...document.querySelectorAll("details")].map((d) => d.open);
     render();
     document.querySelectorAll("details").forEach((d, i) => { if (open[i]) d.open = true; });
     scrollTo(0, y);
-  };
+  });
 
   /* ---------- page ---------- */
   function render() {
