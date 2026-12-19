@@ -1,0 +1,12 @@
+EmployeeId,GivenName,Surname,Department,JobTitle,Action,EffectiveDate
+E2001,Élodie,Lambert,Finance,Accountant,Joiner,2027-01-04
+E2002,Yassin,Haddad,Sales,Account Manager,Joiner,2027-01-04
+E2003,Lies,Vermeulen,IT,Service Desk Analyst,Joiner,2027-01-04
+E1002,Tom,Peeters,HR,HR Business Partner,Mover,2027-01-04
+E1006,Karim,Benali,Finance,Controller,Mover,2027-01-04
+E1004,Lucas,Dubois,Sales,Sales Rep,Leaver,2027-01-03
+E1007,Eva,Claes,HR,Payroll Officer,Leaver,2027-01-04
+E2004,Marie,Lejeune,Sales,Sales Rep,Joiner,2027-02-01
+E2005,Jonas,Wouters,Legal,Lawyer,Joiner,2027-01-04
+E2006,Julie,Wouters,IT,Network Technician,Joiner,2027-01-04
+E1001,Anna,Janssens,Finance,Accountant,Joiner,2027-01-04
