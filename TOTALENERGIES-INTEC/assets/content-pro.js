@@ -506,6 +506,7 @@
           [`IT Support / Onsite Engineer`, L(`Alles: onboarding, incidenten, hardware`, `Tout : onboarding, incidents, matériel`), L(`Vast contract, talen op C1`, `CDI, langues au C1`), L(`± €2.500–3.300/maand`, `± 2 500–3 300 €/mois`)],
           [`Modern Workplace / Endpoint Engineer`, L(`Intune, Autopilot, BitLocker`, `Intune, Autopilot, BitLocker`), `MD-102, PowerShell`, L(`hoger dan support`, `supérieur au support`)],
           [`SOC Analyst L1`, L(`Phishing melden, logs lezen`, `Signaler le phishing, lire des logs`), L(`CCST, SC-200, SIEM-labs`, `CCST, SC-200, labs SIEM`), L(`± €27k–65k/jaar (junior)`, `± 27k–65k €/an (junior)`)],
+          [`IT Risk / GRC Analyst`, L(`KPMG-bootcamp, COBIT, ISO 27001, master`, `Bootcamp KPMG, COBIT, ISO 27001, master`), L(`ISO 27001 Foundation, praktijkvoorbeeld (offboarding-audit)`, `ISO 27001 Foundation, cas pratique (audit offboarding)`), L(`vaak boven support`, `souvent au-dessus du support`)],
           [`IAM Analyst`, L(`Account lifecycle, MFA`, `Cycle de vie des comptes, MFA`), `SC-300, Entra ID`, L(`vergelijkbaar met SOC`, `comparable au SOC`)],
         ] },
       { type: `sources`, items: [
@@ -520,12 +521,53 @@
     ],
   };
 
+
+  const overmij = {
+    id: `overmij`, icon: `👤`, title: L(`Over mij: profiel en skills`, `À propos : profil et compétences`),
+    blocks: [
+      { type: `prose`, text: L(
+        `<p><b>Mohammed Lubbad</b>: brug tussen <b>business en IT-security</b>. Master Business Management (UCLouvain, thesis over cyberrisico in FinTech), nu IT-support onsite bij een groot energiebedrijf en in opleiding Cybersecurity Engineer bij INTEC. Ik los incidenten op, maar ik zie ook het proces, de kost en het risico erachter.</p>`,
+        `<p><b>Mohammed Lubbad</b> : le pont entre <b>business et sécurité IT</b>. Master en Business Management (UCLouvain, mémoire sur le risque cyber dans la FinTech), aujourd'hui support IT sur site dans un grand groupe énergétique et en formation Cybersecurity Engineer chez INTEC. Je résous des incidents, mais je vois aussi le processus, le coût et le risque derrière.</p>`) },
+      { type: `stats`, items: [
+        { value: `4`, label: L(`talen: Arabisch, Engels, Frans, Nederlands`, `langues : arabe, anglais, français, néerlandais`) },
+        { value: `150+`, label: L(`gebruikers ondersteund in FR/NL (Digitrein)`, `utilisateurs accompagnés en FR/NL (Digitrein)`) },
+        { value: `MSc`, label: L(`Business Management, UCLouvain`, `Business Management, UCLouvain`) },
+        { value: `~710 u`, label: L(`INTEC Cybersecurity Engineer`, `INTEC Cybersecurity Engineer`) },
+      ] },
+      { type: `steps`, heading: L(`Traject`, `Parcours`), items: [
+        { title: L(`2016–2020 · Bachelor Business Administration (IUG, Erasmus Barcelona)`, `2016–2020 · Bachelor Business Administration (IUG, Erasmus Barcelone)`), text: L(`Basis in management, finance en marketing.`, `Bases en management, finance et marketing.`) },
+        { title: L(`2022 · Business/Process Analyst (stage)`, `2022 · Business/Process Analyst (stage)`), text: L(`Requirements, AS-IS/TO-BE in BPMN en UML, cashflow-analyse en betalingsvoorwaarden.`, `Exigences, AS-IS/TO-BE en BPMN et UML, analyse de cashflow et conditions de paiement.`) },
+        { title: L(`2022–2024 · Master Business Management (UCLouvain)`, `2022–2024 · Master Business Management (UCLouvain)`), text: L(`Thesis: "A Security Scrum for Mitigating Cyberattack Risks in FinTech". Case competitions met o.a. Belfius, Luminus, Infrabel.`, `Mémoire : « A Security Scrum for Mitigating Cyberattack Risks in FinTech ». Case competitions avec notamment Belfius, Luminus, Infrabel.`) },
+        { title: L(`2024 · BeCode Cybersecurity, Business Analysis, COBIT 2019`, `2024 · BeCode Cybersecurity, Business Analysis, COBIT 2019`), text: L(`Windows-beheer, IAM, netwerken, logging, incident response.`, `Administration Windows, IAM, réseaux, journalisation, réponse aux incidents.`) },
+        { title: L(`2025 · Digital Support Technician (Digitrein) + KPMG Digital Risk Bootcamp`, `2025 · Digital Support Technician (Digitrein) + KPMG Digital Risk Bootcamp`), text: L(`M365, accounts, MFA, ServiceNow; ITGC-beoordeling tegen ISO 27001, COSO, NIST met RACI.`, `M365, comptes, MFA, ServiceNow ; évaluation ITGC selon ISO 27001, COSO, NIST avec RACI.`) },
+        { title: L(`2026 · IT-support onsite (energiesector) + INTEC Cybersecurity Engineer`, `2026 · Support IT sur site (secteur énergie) + INTEC Cybersecurity Engineer`), text: L(`Onboarding, offboarding, wipes, incidenten in een omgeving met tienduizenden toestellen; deze site met SOP's en business case.`, `Onboarding, offboarding, wipes, incidents dans un environnement de dizaines de milliers d'appareils ; ce site avec SOP et business case.`) },
+      ] },
+      { type: `table`, caption: L(`Mijn unieke combinatie: elke business-skill heeft een IT-toepassing`, `Ma combinaison unique : chaque compétence business a une application IT`),
+        head: [L(`Business-skill`, `Compétence business`), L(`Bewijs`, `Preuve`), L(`Toepassing in IT/cyber`, `Application en IT/cyber`)], rows: [
+          [L(`Procesanalyse (BPMN, AS-IS/TO-BE)`, `Analyse de processus (BPMN, AS-IS/TO-BE)`), L(`Stage, Bruxelles Formation`, `Stage, Bruxelles Formation`), L(`Procesmodel + 13 SOP's van deze site`, `Cartographie + 13 SOP de ce site`)],
+          [L(`Finance (cashflow, kost-baten)`, `Finance (cashflow, coûts-bénéfices)`), L(`Master, stage`, `Master, stage`), L(`Waardecalculator en business case`, `Calculateur de valeur et business case`)],
+          [L(`Marketing en pitchen`, `Marketing et pitch`), L(`Case competitions`, `Case competitions`), L(`Verbeterproject verkopen aan management; security awareness`, `Vendre un projet d'amélioration au management ; sensibilisation sécurité`)],
+          [L(`Governance & risk (COBIT, ISO 27001, ITGC)`, `Gouvernance & risque (COBIT, ISO 27001, ITGC)`), L(`KPMG bootcamp, COBIT, thesis`, `Bootcamp KPMG, COBIT, mémoire`), L(`GRC / IT-risk analyst, audit van toegangsbeheer (offboarding!)`, `Analyste GRC / risque IT, audit des accès (offboarding !)`)],
+          [L(`Klantgerichtheid in 4 talen`, `Orientation client en 4 langues`), L(`150+ gebruikers FR/NL`, `150+ utilisateurs FR/NL`), L(`Service desk, VIP-support, trainingen`, `Service desk, support VIP, formations`)],
+        ] },
+      { type: `cards`, heading: L(`Beste doelrollen voor mijn profiel`, `Meilleurs postes pour mon profil`), items: [
+        { title: `IT Risk / GRC Analyst`, text: L(`Sterkste match: business + ISO 27001/COBIT + praktijk met toegangsbeheer. Vaak beter betaald dan support.`, `Meilleur match : business + ISO 27001/COBIT + pratique de la gestion des accès. Souvent mieux payé que le support.`), tags: [`ISO 27001`, `COBIT`, `ITGC`] },
+        { title: `IAM Analyst`, text: L(`Joiner-mover-leaver is je dagelijkse werk.`, `Joiner-mover-leaver est ton quotidien.`), tags: [`Entra ID`, `SC-300`] },
+        { title: `Modern Workplace / Endpoint Engineer`, text: L(`Intune, Autopilot, BitLocker uit de praktijk.`, `Intune, Autopilot, BitLocker en pratique.`), tags: [`MD-102`] },
+        { title: `SOC Analyst L1`, text: L(`Na CCST + labs + SC-200.`, `Après CCST + labs + SC-200.`), tags: [`CCST`, `SC-200`] },
+      ] },
+      { type: `callout`, kind: `info`, text: L(
+        `Certificaten en opleidingen: KPMG Digital Risk Bootcamp (2025) · COBIT 2019 Foundation (2024) · Business Analysis (Bruxelles Formation, 2024) · BeCode Cybersecurity (2024) · Cisco IT Customer Support Basics · Google Project Management · ITIL 4 Foundation (bezig) · INTEC Cybersecurity Engineer (bezig).`,
+        `Certifications et formations : KPMG Digital Risk Bootcamp (2025) · COBIT 2019 Foundation (2024) · Business Analysis (Bruxelles Formation, 2024) · BeCode Cybersecurity (2024) · Cisco IT Customer Support Basics · Google Project Management · ITIL 4 Foundation (en cours) · INTEC Cybersecurity Engineer (en cours).`) },
+    ],
+  };
+
   /* ================================================================ INSERT */
   const at = (afterId, ...secs) => {
     const i = C.sections.findIndex((s) => s.id === afterId);
     C.sections.splice(i < 0 ? C.sections.length : i + 1, 0, ...secs);
   };
-  at(`start`, prompt);
+  at(`start`, prompt, overmij);
   at(`processen`, structuur, protocollen);
   at(`problemen`, simulator);
   at(`intec`, labs);
