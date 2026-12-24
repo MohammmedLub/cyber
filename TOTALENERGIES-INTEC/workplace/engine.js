@@ -46,6 +46,12 @@ const M = {
   verifyOk: ["Final check passed. The device is Retired in the CMDB.", "Contrôle final réussi. L'appareil est Retiré dans la CMDB.", "Eindcontrole geslaagd. Het toestel staat op Afgevoerd in de CMDB.", "نجح التحقق النهائي، والجهاز خارج الخدمة في CMDB."],
   notReady: ["This laptop is not free in stock.", "Ce portable n'est pas libre en stock.", "Deze laptop is niet vrij in voorraad.", "هذا الجهاز غير متاح في المخزون."],
   tasksOpen: ["Some tasks are still open.", "Des tâches sont encore ouvertes.", "Er staan nog taken open.", "ما زالت هناك مهام مفتوحة."],
+  locked: ["The laptop is locked by BitLocker. First unlock it with the right key.", "Le portable est verrouillé par BitLocker. Déverrouille-le d'abord avec la bonne clé.", "De laptop is vergrendeld door BitLocker. Ontgrendel hem eerst met de juiste sleutel.", "الجهاز مقفل بواسطة BitLocker. افتحه أولاً بالمفتاح الصحيح."],
+  wrongKey: ["Wrong key. Compare the key ID on the laptop screen with the ID in Entra.", "Mauvaise clé. Compare l'ID à l'écran du portable avec l'ID dans Entra.", "Verkeerde sleutel. Vergelijk de sleutel-ID op het scherm met de ID in Entra.", "مفتاح خاطئ. قارن معرّف المفتاح على الشاشة بالمعرّف في Entra."],
+  unlocked: ["Key accepted. Windows starts.", "Clé acceptée. Windows démarre.", "Sleutel aanvaard. Windows start.", "تم قبول المفتاح وبدأ Windows."],
+  readLog: ["You are guessing. Read the Windows event log first.", "Tu devines. Lis d'abord le journal d'événements Windows.", "Je gokt. Lees eerst het Windows-logboek.", "أنت تخمّن. اقرأ أولاً سجل أحداث Windows."],
+  webOk: ["Outlook on the web works. So the mailbox is fine and the fault is on the laptop.", "Outlook sur le web marche. La boîte mail va bien, la panne est sur le portable.", "Outlook op het web werkt. De mailbox is in orde, de fout zit op de laptop.", "يعمل Outlook على الويب، فالبريد سليم والعطل في الجهاز."],
+  webFirst: ["First check Outlook on the web: is it the mailbox or the laptop?", "Vérifie d'abord Outlook sur le web : est-ce la boîte mail ou le portable ?", "Controleer eerst Outlook op het web: is het de mailbox of de laptop?", "افحص أولاً Outlook على الويب: هل المشكلة في البريد أم في الجهاز؟"],
   unknownCmd: ["Unknown command. Type help.", "Commande inconnue. Tape help.", "Onbekend commando. Typ help.", "أمر غير معروف. اكتب help."],
 };
 const TEAMS = ["Service desk", "On-site IT", "Workplace", "Network", "Applications", "Security"];
@@ -78,6 +84,11 @@ function fixed(s, t) {
     case "mfa": return u.mfa === "ok";
     case "access": return u.groups.includes(t.group);
     case "dock": return d.dock === "ok";
+    case "bitlocker": return d.bitlocker !== "locked";
+    case "driver": return d.driver !== "bad";
+    case "disk": return d.disk !== "full";
+    case "outlook": return d.outlook !== "broken";
+    case "teams": return d.teams !== "wrong device";
     case "phish": return t.soc && u.revoked && u.pwReset;
     default: return t.tasks.every(k => TASKS[k](s, t));
   }
@@ -185,7 +196,7 @@ const A = {
   entra(s, { user: uid, op, group }) {
     const u = user(s, uid), t = openTicket(s, uid);
     if (!t) return no(M.needTicket);
-    const sensitive = ["tap", "resetPassword"];
+    const sensitive = ["tap", "resetPassword", "bitlocker"];
     if (sensitive.includes(op) && !t.identity) { penal(t, 15, M.needId); return no(M.needId); }
     if (u.account === "none" && op !== "create") return no(M.accountFirst);
     switch (op) {
@@ -202,6 +213,10 @@ const A = {
       case "addGroup":
         if (!t.approved) { penal(t, 15, M.needApproval); return no(M.needApproval); }
         if (!u.groups.includes(group)) u.groups.push(group); return ok(M.done);
+      case "bitlocker": { const d = deviceOf(s, uid);
+        if (!d || d.bitlocker !== "locked") return ok(M.noEffect);
+        if (group !== d.keyId) { penal(t, 5, M.wrongKey); return no(M.wrongKey); }
+        d.bitlocker = "open"; return ok(M.unlocked); }
       case "removeGroup": u.groups = u.groups.filter(g => g !== group); return ok(M.done);
       case "delete": penal(t, 20, M.noDelete); return no(M.noDelete);
     }
@@ -247,7 +262,17 @@ const A = {
   desk(s, { device: id, op }) {
     const d = device(s, id), t = openTicket(s, d.user);
     const seen = (what) => { if (t && !t.evidence.includes(what)) t.evidence.push(what); };
+    if (d.bitlocker === "locked" && !["cable", "neighbour"].includes(op)) return no(M.locked);
     switch (op) {
+      case "rollback": if (d.driver !== "bad") return ok(M.noEffect);
+        if (!t || !t.evidence.some(x => /^get-winevent/i.test(x))) { penal(t, 5, M.readLog); return no(M.readLog); }
+        d.driver = "old version"; return ok(M.done);
+      case "clean": if (d.disk !== "full") return ok(M.noEffect); d.disk = "ok"; return ok(M.done);
+      case "webmail": seen("Outlook on the web checked"); return ok(M.webOk);
+      case "profile": if (d.outlook !== "broken") return ok(M.noEffect);
+        if (!t || !t.evidence.includes("Outlook on the web checked")) { penal(t, 5, M.webFirst); return no(M.webFirst); }
+        d.outlook = "ok"; return ok(M.done);
+      case "audio": if (d.teams !== "wrong device") return ok(M.noEffect); d.teams = "ok"; return ok(M.done);
       case "restart": if (d.infected && !d.isolated) { penal(t, 25, M.evidenceLost); return no(M.evidenceLost); }
         if (d.restart) { d.restart = false; d.lastBoot = "today 10:05"; return ok(M.restarted); } return ok(M.restarted);
       case "relogin": if (d.ztna === "stuck") { d.ztna = "on"; return ok(M.done); } return ok(M.noEffect);
@@ -268,7 +293,8 @@ function run(s, id, line) {
   const target = (c.match(/(erp|intranet|files)\.example/) || [])[1];
   const svc = { erp: "erp", intranet: "portal", files: "files" }[target];
   if (!c) return { out: "" };
-  if (c === "help") return { out: "ipconfig /all\nping 192.0.2.1\nping intranet.example\nnslookup intranet.example\nTest-NetConnection erp.example -Port 3200\nGet-CimInstance Win32_OperatingSystem\nSet-DnsClientServerAddress -InterfaceAlias Ethernet -ResetServerAddresses\nipconfig /renew\nipconfig /flushdns" };
+  if (d.bitlocker === "locked") return log(`BitLocker recovery\nEnter the recovery key for this drive.\nRecovery key ID: ${d.keyId}`);
+  if (c === "help") return { out: "ipconfig /all\nping 192.0.2.1\nping intranet.example\nnslookup intranet.example\nTest-NetConnection erp.example -Port 3200\nGet-CimInstance Win32_OperatingSystem\nSet-DnsClientServerAddress -InterfaceAlias Ethernet -ResetServerAddresses\nipconfig /renew\nipconfig /flushdns\nGet-WinEvent -LogName System -MaxEvents 5\nGet-PSDrive C\nGet-Process | Sort-Object CPU -Descending | Select-Object -First 5" };
   if (/^ipconfig( \/all)?$/.test(c)) return log(noip
     ? "Ethernet adapter\n  Autoconfiguration IPv4 . : 169.254.18.77\n  Subnet Mask . . . . . . : 255.255.0.0\n  Default Gateway . . . . :"
     : `Ethernet adapter\n  DHCP Enabled . . . . . : Yes\n  IPv4 Address . . . . . : 192.0.2.${40 + s.devices.indexOf(d)}\n  Default Gateway . . . . : 192.0.2.1\n  DNS Servers . . . . . . : ${d.dns === "manual" ? "203.0.113.99  (set by hand)" : "192.0.2.10"}`);
@@ -283,6 +309,11 @@ function run(s, id, line) {
     return log(`ComputerName     : ${target}.example\n` + (["noip", "isolated", "dns"].includes(b) ? "WARNING: Name resolution failed\n" : "RemoteAddress    : 198.51.100.20\n") + `TcpTestSucceeded : ${b ? "False" : "True"}`);
   }
   if (/^get-ciminstance (-classname )?win32_operatingsystem/.test(c)) return log(`LastBootUpTime : ${d.lastBoot}\nPending update : ${d.restart ? "BIOS and network client, restart required" : "none"}`);
+  if (/^get-winevent -logname system/.test(c)) return log(d.driver === "bad"
+    ? "Id    Level        Message\n1001  Error        The computer has rebooted from a bugcheck: 0x000000d1 (usbdock.sys)\n41    Critical     The system has rebooted without cleanly shutting down first\n7045  Information  A service was installed: USB dock driver 4.2 (2 days ago)"
+    : "Id    Level        Message\n7036  Information  No errors in the last 5 events");
+  if (/^get-psdrive( -name)? c$/.test(c)) return log(d.disk === "full" ? "Name  Used (GB)  Free (GB)\nC     236.1      1.4" : "Name  Used (GB)  Free (GB)\nC     121.0      116.5");
+  if (/^get-process/.test(c)) return log("CPU(s)  ProcessName\n 41.2   msedge\n 30.8   ms-teams\n 12.1   explorer\n  9.7   OUTLOOK\n  4.0   svchost");
   if (/^set-dnsclientserveraddress .*-resetserveraddresses$/.test(c)) { d.dns = "auto"; return log("DNS servers now come from DHCP."); }
   if (/^restart-computer/.test(c)) { const r = A.desk(s, { device: id, op: "restart" }); return { out: r.msg[0], res: r }; }
   return { out: M.unknownCmd[0], unknown: true };

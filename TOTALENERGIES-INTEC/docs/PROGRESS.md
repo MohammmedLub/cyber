@@ -7,19 +7,19 @@
 | 3 Data engineering | Done for invented data. Real export: waiting for permission |
 | 4 Knowledge links | Basic: company map |
 | 5 Virtual workplace | Done: tickets, requests, CMDB, inventory, Autopilot, Intune, Entra ID, console. Basic: changes, problems |
-| 6 Protocols | 12 of the wished library (table below) |
+| 6 Protocols | 17 of the wished library (table below) |
 | 7 Academy | Missions, scores, diagnosis helper, user dialogues. No role-play or timed exam yet |
 | 8 Quality | Tests per part, see `../CLAUDE.md` |
 
 ## Protocol library
 | Area | Playable now | Still to do |
 |---|---|---|
-| Windows 11 | Pending restart | Boot, blue screen, performance |
+| Windows 11 | Pending restart, blue screen, slow laptop | Boot, updates |
 | Networking | No address, DNS | Wi-Fi, proxy |
 | Intune and Autopilot | Retire a device | Compliance, enrolment, first set-up errors |
 | Entra ID | MFA/TAP, group access | Locked account, conditional access |
-| Security | Secure access, phishing | BitLocker, certificates |
-| Microsoft 365 | SharePoint access | Outlook, Teams, OneDrive |
+| Security | Secure access, phishing, BitLocker | Certificates |
+| Microsoft 365 | SharePoint access, Outlook profile, Teams sound | OneDrive, shared mailbox |
 | Hardware | Dock and screen | Battery, repair |
 | Mobile | New phone | iPhone enrolment |
 | User lifecycle | Joiner, leaver | Mover |

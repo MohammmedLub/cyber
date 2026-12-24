@@ -22,6 +22,11 @@ test("every mission can be finished with a full score", () => {
   good(s, "desk", { device: "LAP-07", op: "dock" }); finish(s, "INC-107", ...PRI[5]);
   good(s, "note", { id: "INC-108", text: NOTE }); good(s, "assign", { id: "INC-108", team: "Security" }); good(s, "identity", { id: "INC-108" });
   good(s, "entra", { user: "u08", op: "revoke" }); good(s, "entra", { user: "u08", op: "resetPassword" }); finish(s, "INC-108", ...PRI[2]);
+  assert.match(E.run(s, "LAP-13", "ipconfig").out, /7A3F-19C2/); good(s, "identity", { id: "INC-112" }); good(s, "entra", { user: "u13", op: "bitlocker", group: "7A3F-19C2" }); finish(s, "INC-112", ...PRI[3]);
+  assert.match(E.run(s, "LAP-14", "Get-WinEvent -LogName System -MaxEvents 5").out, /usbdock/); good(s, "desk", { device: "LAP-14", op: "rollback" }); finish(s, "INC-113", ...PRI[3]);
+  good(s, "desk", { device: "LAP-15", op: "clean" }); assert.match(E.run(s, "LAP-15", "Get-PSDrive C").out, /116/); finish(s, "INC-114", ...PRI[4]);
+  good(s, "desk", { device: "LAP-16", op: "webmail" }); good(s, "desk", { device: "LAP-16", op: "profile" }); finish(s, "INC-115", ...PRI[4]);
+  good(s, "desk", { device: "LAP-17", op: "audio" }); finish(s, "INC-116", ...PRI[3]);
   const a = (op, value) => good(s, "asset", { device: "LAP-21", op, value });
   a("cmdb", "Quarantine"); a("stock", "To recycle"); a("apRequest"); a("intuneDelete"); a("entraDelete"); a("wipe"); a("verify"); finish(s, "REQ-201", ...PRI[4]);
   assert.equal(E.device(s, "LAP-21").cmdb, "Retired");
@@ -55,6 +60,12 @@ test("security rules cost points", () => {
   assert.ok(!E.run(s, "LAP-08", "Restart-Computer").res.ok);
   bad(s, "entra", { user: "u10", op: "delete" }, "noDelete"); bad(s, "entra", { user: "u10", op: "licence" }, "mailFirst");
   bad(s, "entra", { user: "u05", op: "tap" }, "needId");
+});
+test("Windows and Outlook missions refuse guessing", () => {
+  const s = fresh(), key = group => ({ user: "u13", op: "bitlocker", group });
+  bad(s, "entra", key("7A3F-19C2"), "needId"); good(s, "identity", { id: "INC-112" }); bad(s, "entra", key("B810-44DE"), "wrongKey");
+  bad(s, "desk", { device: "LAP-13", op: "restart" }, "locked"); assert.equal(E.ticket(s, "INC-112").score, 80);
+  bad(s, "desk", { device: "LAP-14", op: "rollback" }, "readLog"); bad(s, "desk", { device: "LAP-16", op: "profile" }, "webFirst");
 });
 test("people without a ticket cannot be changed", () => { const s = fresh(); bad(s, "entra", { user: "u09", op: "revoke" }, "needTicket"); });
 test("escalation needs the right team and evidence", () => {
