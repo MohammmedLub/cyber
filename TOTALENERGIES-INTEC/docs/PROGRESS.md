@@ -3,7 +3,7 @@
 | Phase | State |
 |---|---|
 | 1 Discovery | Done: `AUDIT.md` |
-| 2 Business architecture | Basic: 8 departments, 10 services, general model |
+| 2 Business architecture | First screen of `workplace/`: 10 departments, 40 work steps, 16 systems, 40 problems, all linked. General model, EN/AR; FR/NL still to translate |
 | 3 Data engineering | Done for invented data. Real export: waiting for permission |
 | 4 Knowledge links | 8 knowledge bases with search, subscriptions and articles attached to tickets; company map |
 | 5 Virtual workplace | Rebuilt as a desktop with windows: service desk, chat, the user's laptop (settings, browser, Outlook, Teams, console), Entra ID, Intune, inventory sheet, repair bench, map. Basic: changes, problems |

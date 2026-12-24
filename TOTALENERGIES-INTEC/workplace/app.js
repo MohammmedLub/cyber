@@ -16,7 +16,7 @@ const subj = x => E.user(s, x.subject || x.caller), uname = id => esc(E.user(s, 
 const I = { desk: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5", chat: "M5 5h14v10H10l-5 4zM9 10h.01M12 10h.01M15 10h.01", lap: "M5 5h14v10H5zM2 19h20l-2-4H4z", entra: "M12 3l9 8-9 4-9-4zM3 11v4l9 5 9-5v-4", intune: "M3 5h12v9H3zM17 9h4v11h-6v-4M6 18h6", sheet: "M4 4h16v16H4zM4 9h16M4 14h16M10 4v16", bench: "M14 6a4 4 0 0 1 5 5l-9 9-4-4 9-9zM5 5l4 4", map: "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4", data: "M4 20V10M10 20V4M16 20v-8M21 20H3",
   gear: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2", web: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c4 5 4 13 0 18M12 3c-4 5-4 13 0 18", mail: "M3 6h18v12H3zM3 7l9 7 9-7", term: "M3 5h18v14H3zM7 9l3 3-3 3M12 15h5", ev: "M5 3h14v18H5zM8 8h8M8 12h8M8 16h4", dm: "M8 8h8v8H8zM10 4v4M14 4v4M10 16v4M14 16v4M4 10h4M4 14h4M16 10h4M16 14h4", lock: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4", team: "M4 8h11v9H4zM15 11l5-3v9l-5-3" };
 const ic = (k, c) => `<span class="ic" style="--c:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg></span>`;
-const APPS = { desk: ["Service desk", "#1f5f56"], chat: ["Chat", "#5b5fc7"], lap: ["User's laptop", "#3b4a59"], entra: ["Entra ID", "#0f6cbd"], intune: ["Intune", "#1b7f9c"], sheet: ["Inventory", "#107c41"], bench: ["Workbench", "#8a5a12"], map: ["Company map", "#b3452f"], data: ["Incident data", "#6a4b8c"] };
+const APPS = { desk: ["Service desk", "#1f5f56"], chat: ["Chat", "#5b5fc7"], lap: ["User's laptop", "#3b4a59"], entra: ["Entra ID", "#0f6cbd"], intune: ["Intune", "#1b7f9c"], sheet: ["Inventory", "#107c41"], bench: ["Workbench", "#8a5a12"], data: ["Incident data", "#6a4b8c"] };
 const LAPS = { gear: ["Settings", "#5a6b78"], web: ["Browser", "#1b7fc4"], mail: ["Outlook", "#0f6cbd"], team: ["Teams", "#5b5fc7"], lock: ["Secure access", "#1d7a5c"], term: ["PowerShell", "#23395b"], ev: ["Event Viewer", "#7a5a2a"], dm: ["Device Manager", "#5d5d6b"] };
 const b = (a, l, x = "", c = "") => `<button type="button" data-a="${a}" ${x}${c ? ` class="${c}"` : ""}>${esc(l)}</button>`;
 const opts = (l, c) => l.map(o => { const [v, n] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${v == c ? " selected" : ""}>${esc(n)}</option>`; }).join("");
@@ -37,7 +37,7 @@ function open(k) {
     el.className = "win"; el.dataset.w = k; el.setAttribute("aria-label", APPS[k][0]);
     const cw = Math.max(300, Math.min(370, W * .36)), ch = k === "chat";
     Object.assign(el.style, ch ? { left: W - cw - 10 + "px", top: "10px", width: cw + "px", height: H - 20 + "px" } : { left: 10 + n * 14 + "px", top: 10 + n * 14 + "px", width: Math.max(320, W - cw - 30 - n * 14) + "px", height: H - 20 - n * 14 + "px" });
-    if (k === "map" || k === "data") el.style.width = Math.min(W - 40, 900) + "px";
+    if (k === "data") el.style.width = Math.min(W - 40, 900) + "px";
     el.innerHTML = `<div class="tb">${ic(k, APPS[k][1])}<b>${esc(APPS[k][0])}</b><button type="button" data-wa="min" aria-label="Minimise ${esc(APPS[k][0])}">–</button><button type="button" data-wa="max" aria-label="Maximise ${esc(APPS[k][0])}">□</button><button type="button" data-wa="close" aria-label="Close ${esc(APPS[k][0])}">✕</button></div><div class="body"></div>`;
     $("desktop").append(el); w = { k, el }; wins.push(w);
   }
@@ -187,17 +187,38 @@ R.bench = () => {
   if (v.p === "chk") p = `<h1>Final check</h1>${[["CMDB: Quarantine", ["Quarantine", "Retired"].includes(d.cmdb)], ["Inventory: To recycle", d.stock === "To recycle"], ["Not in Autopilot", !d.autopilot], ["Not in Intune", !d.intune], ["Not in Entra ID", !d.entra], ["Drive wiped", d.wiped]].map(([l, k]) => `<p>${k ? pill("OK", "g") : pill("Missing", "r")} ${l}</p>`).join("")}${d.verified ? `<p><b>Retired. Ready for recycling.</b></p>` : b("as", "Confirm final check", `data-op="verify" data-id="${d.id}"`)}`;
   return `<div class="bios">${side([["sys", "System"], ["wipe", "Data Wipe"], ["chk", "Final check"]], v.p, "bp")}<div class="pane">${p}</div></div>`;
 };
-/* ---------- company map ---------- */
-R.map = () => {
-  const deps = i => [i, ...E.service(s, i).needs.flatMap(deps)], sel = V.map, P = s.processes, A = s.services.filter(x => x.layer === 2), N = s.services.filter(x => x.layer === 3), pos = {}, H = 480;
-  P.forEach((p, i) => pos[p[0]] = [10, 34 + i * 55, 250]); A.forEach((x, i) => pos[x.id] = [350, 50 + i * 88, 170]); N.forEach((x, i) => pos[x.id] = [610, 50 + i * 88, 180]);
-  const up = i => { const p = P.find(x => x[0] === i); return p ? p[2].every(y => E.isUp(s, y)) : E.isUp(s, i); };
-  const edges = [...P.flatMap(p => p[2].map(x => [p[0], x])), ...s.services.flatMap(x => x.needs.map(y => [x.id, y]))];
-  let on = null; if (sel) { on = new Set([sel]); const grow = (f, to) => { let n; do { n = on.size; edges.forEach(e => { if (f.has(e[to ? 1 : 0])) { f.add(e[to ? 0 : 1]); on.add(e[to ? 0 : 1]); } }); } while (on.size > n); }; grow(new Set([sel]), 0); grow(new Set([sel]), 1); }
-  const E2 = edges.map(([a, c]) => { const [x, y, w] = pos[a], [X, Y] = pos[c], same = x === X, k = (up(a) || up(c) ? "" : "dn ") + (on ? (on.has(a) && on.has(c) ? "on" : "off") : ""); return `<path class="${k}" d="${same ? `M${x + w} ${y + 21}C${x + w + 40} ${y + 21} ${x + w + 40} ${Y + 21} ${x + w} ${Y + 21}` : `M${x + w} ${y + 21}C${x + w + 45} ${y + 21} ${X - 45} ${Y + 21} ${X} ${Y + 21}`}"/>`; }).join("");
-  const node = (i, l, sub) => { const [x, y, w] = pos[i]; return `<g class="g ${up(i) ? "" : "dn"} ${on ? (on.has(i) ? "on" : "off") : ""}" data-node="${i}" tabindex="0" role="button" aria-label="${esc(l)}${up(i) ? "" : ", stopped"}"><rect x="${x}" y="${y}" width="${w}" height="42" rx="7"/><text x="${x + 12}" y="${y + (sub ? 18 : 26)}">${esc(l)}</text>${sub ? `<text class="s" x="${x + 12}" y="${y + 34}">${esc(sub)}</text>` : ""}</g>`; };
-  return `<div class="mapw" data-s="map"><svg viewBox="0 0 850 ${H + 10}" role="group" aria-label="Company map"><text x="10" y="20">Departments</text><text x="350" y="20">Applications</text><text x="610" y="20">Infrastructure</text>${E2}${P.map(p => node(p[0], p[0], p[1][li === 3 ? 0 : li])).join("")}${A.concat(N).map(x => node(x.id, x.name)).join("")}</svg><p class="sm" dir="auto">${u("mapN")}</p></div>`;
+/* ---------- the company: the first screen ---------- */
+const CO = Company, co = { on: true, d: "log", st: 0, sys: null, q: "" }, c2 = a => a[li === 3 ? 1 : 0], cu = k => CO.ui[k][li];
+const needsAll = k => [k, ...CO.SYS[k][2].flatMap(needsAll)], broken = k => needsAll(k).some(i => CO.SYS[i][4] && !E.isUp(s, CO.SYS[i][4]));
+const uses = (d, k) => CO.DEP[d].s.some(x => needsAll(x[1]).includes(k));
+const SCENE = {
+  prod: `<path class="f2" d="M40 176h150v14H40zM58 190l-10 74h10l12-74zM172 190l10 74h-10l-12-74zM60 226h110v6H60z"/><path class="f1" d="M56 136h54v40H56zM118 150h60v26h-60z"/><path class="f3" d="M128 150l12-92h8l12 92h-8l-3-22h-10l-3 22zM141 112h6l-2-24h-2z"/><path class="w" d="M64 144h10v10H64zM80 144h10v10H80zM96 144h10v10H96z"/>`,
+  ref: `<path class="f1" d="M250 92a14 14 0 0 1 28 0v158h-28zM290 128a17 17 0 0 1 34 0v122h-34zM336 70a11 11 0 0 1 22 0v180h-22z"/><path class="f2" d="M246 160h130v6H246zM246 200h130v6H246zM278 120h58v5h-58z"/><path class="f3" d="M390 96h7v154h-7z"/><path class="fl" d="M393 96c-16-14-4-24-2-42 14 14 20 28 6 42z"/><path class="f2" d="M368 214h52v36h-52z"/>`,
+  log: `<path class="f1" d="M462 160h82v90h-82z"/><path class="f2" d="M462 160q41-22 82 0zM462 196h82v5h-82z"/><path class="f1" d="M552 186h50v64h-50z"/><path class="f2" d="M552 186q25-14 50 0z"/><path class="f3" d="M560 216h70v24h-70z"/><path class="f2" d="M634 210h20l12 16v14h-32z"/><path class="w" d="M640 214h12l8 11h-20z"/><circle class="k" cx="576" cy="244" r="8"/><circle class="k" cx="612" cy="244" r="8"/><circle class="k" cx="650" cy="244" r="8"/>`,
+  maint: `<path class="f1" d="M690 178l28-20v20l28-20v20l28-20v92h-84z"/><path class="f2" d="M716 206h36v44h-36z"/><path class="f3" d="M782 96h7v154h-7zM744 96h74v7h-74zM752 103h3v34h-3z"/><path class="f2" d="M746 137h15v12h-15z"/>`,
+  sales: `<path class="f3" d="M836 156h140v18H836z"/><path class="f2" d="M852 174h7v76h-7zM950 174h7v76h-7z"/><path class="f1" d="M878 204h20v46h-20zM914 204h20v46h-20z"/><path class="w" d="M882 209h12v12h-12zM918 209h12v12h-12z"/><path class="f1" d="M982 190h26v60h-26z"/>`,
 };
+const FLOOR = ["proc", "fin", "hr", "hse", "it"], LX = { prod: 116, ref: 334, log: 562, maint: 754, sales: 936 }, LW = { prod: 150, ref: 150, log: 208, maint: 140, sales: 196 };
+function company() {
+  const q = co.q.toLowerCase().trim(), D2 = CO.DEP[co.d], x = D2.s[co.st], k = co.sys || x[1], S1 = CO.SYS[k], F = Object.keys(CO.DEP);
+  const mark = d => co.sys ? uses(d, co.sys) : CO.DEP[d].s.some(y => broken(y[1])), cls = d => `dep${d === co.d ? " sel" : ""}${mark(d) ? " hit" : ""}`;
+  const at2 = d => `class="${cls(d)}" data-d="${d}" tabindex="0" role="button" aria-label="${esc(c2(CO.DEP[d].n))}${mark(d) ? ", " + cu("down") : ""}"`;
+  const scene = `<svg viewBox="0 0 1220 310" direction="${li === 3 ? "rtl" : "ltr"}" role="group" aria-label="${cu("home")}"><path class="hill" d="M200 250Q420 130 660 210T1220 180H2000V310H200z"/><path class="sea" d="M-800 240h1032v70H-800z"/><path class="gr" d="M226 250h1774v60H214z"/><path class="pipe" d="M190 246H680M680 246h330"/>${Object.keys(SCENE).map(d => `<g ${at2(d)}><rect class="hitbox" x="${LX[d] - LW[d] / 2}" y="50" width="${LW[d]}" height="250"/>${SCENE[d]}<rect class="lb" x="${LX[d] - LW[d] / 2}" y="266" width="${LW[d]}" height="34" rx="17"/><text x="${LX[d]}" y="289" text-anchor="middle">${esc(c2(CO.DEP[d].n))}</text>${mark(d) ? `<circle class="al" cx="${LX[d] + LW[d] / 2 - 10}" cy="262" r="13"/><text class="ex" x="${LX[d] + LW[d] / 2 - 10}" y="268" text-anchor="middle">!</text>` : ""}</g>`).join("")}<path class="roof" d="M1024 40h176v8h-176z"/>${FLOOR.map((d, i) => `<g ${at2(d)}><rect class="fl0" x="1020" y="${48 + i * 41}" width="184" height="41"/><text x="1112" y="${74 + i * 41}" text-anchor="middle">${esc(c2(CO.DEP[d].n).split(":")[0])}</text>${mark(d) ? `<circle class="al" cx="1204" cy="${68 + i * 41}" r="12"/><text class="ex" x="1204" y="${74 + i * 41}" text-anchor="middle">!</text>` : ""}</g>`).join("")}</svg>`;
+  let hits = "";
+  if (q.length > 1) {
+    const r = F.flatMap(d => CO.DEP[d].s.map((y, i) => [d, i, y])).filter(([d, , y]) => [...CO.DEP[d].n, ...y[0], ...y[2], ...y[3], ...y[4], ...CO.SYS[y[1]][0], ...CO.SYS[y[1]][1]].join(" ").toLowerCase().includes(q)).slice(0, 8);
+    hits = `<div class="hits">${r.map(([d, i, y]) => `<button type="button" data-a="cgo" data-d2="${d}" data-i="${i}"><b>${esc(c2(y[2]))}</b><span>${esc(c2(CO.DEP[d].n))} · ${esc(c2(y[0]))}</span></button>`).join("") || `<p>${cu("none")}</p>`}</div>`;
+  }
+  const chip = i => `<button type="button" data-a="csys" data-k="${i}" aria-pressed="${co.sys === i}" class="${broken(i) ? "bad" : ""}">${esc(c2(CO.SYS[i][0]))}</button>`;
+  const need = [...new Set(needsAll(x[1]))], p = CO.PLAY[co.d + co.st], more = S1[3].filter(i => (i !== p || co.sys) && D.story[i]);
+  const prob = co.sys ? `<h2>${esc(c2(S1[0]))}</h2><p class="lead">${esc(c2(S1[1]))}${broken(k) ? ` ${pill(cu("down"), "r")}` : ""}</p><p><b>${cu("hit")}</b> ${F.filter(d => uses(d, k)).map(d => esc(c2(CO.DEP[d].n).split(":")[0])).join(li === 3 ? "، " : ", ")}</p>`
+    : `<h2>${cu("says")}</h2><p class="lead">“${esc(c2(x[2]))}”</p><dl><div><dt>${cu("stops")}</dt><dd>${esc(c2(x[3]))}</dd></div><div><dt>${cu("check")}</dt><dd>${esc(c2(x[4]))}</dd></div><div><dt>${cu("who")}</dt><dd>${esc(c2(CO.TEAM[x[5]]))}</dd></div></dl>${p ? `<button type="button" class="go" data-a="cplay" data-id="${p}">${cu("play")}</button>` : ""}`;
+  return `<header><b>${cu("home")}</b><div class="sr"><input id="cq" type="search" autocomplete="off" aria-label="${cu("search")}" placeholder="${cu("search")}" value="${esc(co.q)}">${hits}</div><button type="button" data-a="cdesk">${cu("desk")}</button><div class="lang">${["EN", "FR", "NL", "ع"].map((y, i) => `<button type="button" data-l="${i}" aria-pressed="${i === li}" aria-label="${["English", "Français", "Nederlands", "العربية"][i]}">${y}</button>`).join("")}</div></header>
+  <div class="scene" data-s="scene">${scene}</div>
+  <section class="flow"><div class="dn"><h1>${esc(c2(D2.n))}</h1><p>${esc(c2(D2.d))}</p></div><ol>${D2.s.map((y, i) => `<li><button type="button" data-a="cst" data-i="${i}" aria-pressed="${i === co.st}" class="${broken(y[1]) ? "bad" : ""}"><b>${esc(c2(y[0]))}</b><span>${esc(c2(CO.SYS[y[1]][0]))}</span></button></li>`).join("")}</ol></section>
+  <section class="what"><div class="prob">${prob}</div><div class="dep2"><h3>${cu("needs")}</h3><div class="chips">${need.map(chip).join("")}</div>${more.length ? `<h3>${cu("other")} ${esc(c2(S1[0]))}</h3><div class="more">${more.map(i => `<button type="button" data-a="cplay" data-id="${i}">${esc(t(D.story[i].title))}</button>`).join("")}</div>` : ""}</div></section><p class="note">${cu("note")}</p>`;
+}
+function home(o) { Object.assign(co, { on: true, q: "" }, o); draw(); $("company").scrollTop = 0; const e = $("company").querySelector(".sel"); if (small() && e) e.scrollIntoView({ block: "nearest", inline: "center" }); }
 R.data = () => {
   const n = x => x == null ? "–" : Number(x).toLocaleString("en"), mx = Math.max(1, ...rep.families.map(f => +f.tickets || 0));
   return `<div class="pane" data-s="data"><h1>${own ? "Your report" : "Sample report"}: ${n(rep.total)} tickets</h1><p dir="auto">${u("insP")}</p><input type="file" id="rf" accept=".json" aria-label="report.json">${table(["Problem family", "", "Tickets", "Share %", "Median hours", "Not reassigned %"], rep.families.map(f => [esc(f.name), `<span class="br" style="width:${Math.round(130 * f.tickets / mx)}px"></span>`, n(f.tickets), n(f.share), n(f.median_hours), n(f.no_reassign_pct)]))}<h2>Candidates for problem management</h2>${table(["Service", "Problem family", "Tickets"], (rep.problem_candidates || []).map(f => [esc(f.service), esc(f.family), n(f.tickets)]))}</div>`;
@@ -225,7 +246,7 @@ function stepsOf(x) {
     access: () => [K("sp", has(x, /SharePoint/), at.lap("web", '[data-a=lb][data-p=files]')), K("owner", x.approved, at.tk(0, "[data-a=askOwner]")), K("group", w.groups.includes(x.group), at.en("grp", eo("addGroup")))],
     dock: () => [K("disp", has(x, /display/), at.lap("gear", '[data-a=ls][data-p=disp]', { set: "disp" })), K("dock", d.dock === "ok", at.lap("gear", op("dock"), { set: "disp" }))],
     phish: () => [note, K("toSoc", x.soc, at.tk(0, "[data-a=assign]")), K("badge", x.identity, at.chat("qBadge")), K("revoke", w.revoked, at.en("auth", eo("revoke"))), K("pw", w.pwReset, at.en("auth", eo("resetPassword")))],
-    service: () => [K("map", seenMap, () => ["map", "[data-node=erpdb]"]), K("major", x.major, at.tk(0, "[data-a=major]")), K("erp", has(x, /ERP|erp/), at.lap("web", '[data-a=lb][data-p=erp]')), note, K("toApp", chg, at.tk(0, "[data-a=assign]")), K("appr", chg && chg.state !== "To approve", go("chg", "[data-op=approve]")), K("impl", chg && chg.state === "Done", go("chg", "[data-op=implement]")), K("prob", s.problems.some(p => p.ticket === x.id), at.tk(0, "[data-a=problem]"))],
+    service: () => [K("map", seenMap, () => ["company", "[data-a=csys][data-k=db]"]), K("major", x.major, at.tk(0, "[data-a=major]")), K("erp", has(x, /ERP|erp/), at.lap("web", '[data-a=lb][data-p=erp]')), note, K("toApp", chg, at.tk(0, "[data-a=assign]")), K("appr", chg && chg.state !== "To approve", go("chg", "[data-op=approve]")), K("impl", chg && chg.state === "Done", go("chg", "[data-op=implement]")), K("prob", s.problems.some(p => p.ticket === x.id), at.tk(0, "[data-a=problem]"))],
     bitlocker: () => [K("keyid", has(x, /key ID/), at.lap(null, "#rk")), K("badge", x.identity, at.chat("qBadge")), K("key", d.bitlocker !== "locked", y => clip === G.keys[d.keyId] ? at.lap(null, "[data-a=paste]")(y) : at.ed(`[data-key="${d.keyId}"]`)(y))],
     driver: () => [K("events", has(x, /^Get-WinEvent/i), at.lap(null, '[data-a=la][data-p=ev]')), K("roll", d.driver !== "bad", at.lap("dm", op("rollback") + ",[data-a=dm]"))],
     disk: () => [K("disk", has(x, /storage|psdrive/i), at.lap("gear", '[data-a=ls][data-p=sto]', { set: "sto" })), K("clean", d.disk !== "full", at.lap("gear", op("clean"), { set: "sto" }))],
@@ -262,17 +283,18 @@ function draw() {
   const tw = topW();
   wins.forEach(w => { w.el.classList.toggle("top", w === tw); w.el.querySelector(".body").innerHTML = R[w.k](); });
   coach(); $("coach").scrollTop = cs;
+  const ce = $("company"); ce.hidden = !co.on; ce.innerHTML = co.on ? company() : ""; ce.dir = li === 3 ? "rtl" : "ltr"; ce.lang = LG[li]; for (const i of ["desktop", "coach", "bar"]) $(i).inert = co.on;
   document.querySelectorAll("[data-s]").forEach(e => { const o = sc[e.dataset.s]; if (e.dataset.end && (!o || o[2] !== e.childNodes.length || e.tagName === "PRE")) e.scrollTop = e.scrollHeight; else if (o) { e.scrollTop = o[0]; e.scrollLeft = o[1]; } });
   let ics = $("desktop").querySelector(".icons"); if (!ics) { ics = document.createElement("div"); ics.className = "icons"; $("desktop").prepend(ics); ics.innerHTML = Object.keys(APPS).map(k => `<button type="button" data-app="${k}">${ic(k, APPS[k][1])}${APPS[k][0]}</button>`).join(""); }
   const bs = $("bar").scrollLeft;
-  $("bar").innerHTML = `<div class="apps">${Object.keys(APPS).map(k => { const w = wins.find(x => x.k === k); return `<button type="button" class="app${w ? " open" : ""}${w && w === tw ? " top" : ""}" data-app="${k}" title="${APPS[k][0]}" aria-label="${APPS[k][0]}">${ic(k, APPS[k][1])}</button>`; }).join("")}</div><div class="lang row">${["EN", "FR", "NL", "ع"].map((x, i) => `<button type="button" data-l="${i}" aria-pressed="${i === li}" aria-label="${["English", "Français", "Nederlands", "العربية"][i]}">${x}</button>`).join("")}</div><time>10:05</time>`; $("bar").scrollLeft = bs;
+  $("bar").innerHTML = `<button type="button" class="hm" data-a="home">${cu("home")}</button><div class="apps">${Object.keys(APPS).map(k => { const w = wins.find(x => x.k === k); return `<button type="button" class="app${w ? " open" : ""}${w && w === tw ? " top" : ""}" data-app="${k}" title="${APPS[k][0]}" aria-label="${APPS[k][0]}">${ic(k, APPS[k][1])}</button>`; }).join("")}</div><div class="lang row">${["EN", "FR", "NL", "ع"].map((x, i) => `<button type="button" data-l="${i}" aria-pressed="${i === li}" aria-label="${["English", "Français", "Nederlands", "العربية"][i]}">${x}</button>`).join("")}</div><time>10:05</time>`; $("bar").scrollLeft = bs;
   if (fk) { const e = (fw && document.querySelector(`[data-w=${fw}] ${fk}`)) || document.querySelector(fk); if (e && e !== document.activeElement) { e.focus({ preventScroll: true }); if (pos != null) try { e.setSelectionRange(pos, pos); } catch (x) {} } }
 }
 function res(r) { if (r) toast(t(r.msg), !r.ok); save(); draw(); }
 function wait(c, h, ms, fn) { busy = { c, h }; draw(); setTimeout(() => { busy = null; fn(); save(); draw(); }, ms); }
 function showMe() {
   const x = C(), c = stepsOf(x).find(k => !k.ok); if (!c) return;
-  const [app, sel] = c.go(x); open(app); draw();
+  const [app, sel] = c.go(x); if (app === "company") { seenMap = true; save(); return home({ d: "fin", st: 0, sys: "db" }); } open(app); draw();
   if (app === "lap") visit();
   const e = document.querySelector(`[data-w=${app}] ${sel.split(",")[0]}`) || document.querySelector(sel);
   if (e) { e.scrollIntoView({ block: "nearest", inline: "nearest" }); e.classList.add("pulse"); e.focus({ preventScroll: true }); setTimeout(() => e.classList.remove("pulse"), 3500); }
@@ -289,9 +311,11 @@ function visit() {
   else if (v.app === "web" && v.page !== "pub") saw(d, { erp: "ERP", portal: "Intranet", files: "SharePoint" }[v.page] + " in browser: " + (E.blocker(s, d, v.page) ? "does not open" : "page opens"));
   save(); draw();
 }
-function start(id) { cur = id; V.chat = id; V.desk = { ...V.desk, p: "inc", id, d: null }; const d = devOf(T(id)); if (d && d.user) V.lap = { d: d.id, app: null, set: "net", page: "erp", dm: "" }; open("desk"); open("chat"); save(); draw(); if (small()) $("coach").scrollTop = 0; }
+function start(id) { co.on = false; cur = id; V.chat = id; V.desk = { ...V.desk, p: "inc", id, d: null }; const d = devOf(T(id)); if (d && d.user) V.lap = { d: d.id, app: null, set: "net", page: "erp", dm: "" }; open("desk"); open("chat"); save(); draw(); if (small()) $("coach").scrollTop = 0; }
 
 const A = {
+  home: () => home(), cdesk: () => { co.on = false; draw(); }, cst: x => { co.st = +x.i; co.sys = null; draw(); }, csys: x => { co.sys = co.sys === x.k ? null : x.k; draw(); }, cgo: x => home({ d: x.d2, st: +x.i, sys: null }),
+  cplay: x => { if (x.id === "INC-110" && !T(x.id)) return A.outage(); start(x.id); },
   go: x => start(x.id), list: () => { cur = null; save(); draw(); }, show: showMe, mode: x => { guided = !!x.v; save(); draw(); },
   next: () => { const n = s.tickets.find(y => main(y) && y.state !== "Resolved"); if (n) start(n.id); else { cur = null; draw(); } },
   outage: () => { D.outage(s); seenMap = false; start("INC-110"); },
@@ -323,16 +347,16 @@ const A = {
   major: () => res(E.act(s, "major", { id: V.desk.id })), problem: () => res(E.act(s, "problem", { id: V.desk.id })), askOwner: () => res(E.act(s, "askOwner", { id: V.desk.id })),
 };
 document.addEventListener("click", e => {
-  const n = e.target.closest("[data-node]"); if (n) return pickNode(n.dataset.node);
+  const n = e.target.closest("[data-d]"); if (n) return pickDep(n.dataset.d);
   const x = e.target.closest("button"); if (!x) return; const d = x.dataset;
   if (d.wa) { const w = wins.find(y => y.el.contains(x)); if (d.wa === "close") { w.el.remove(); wins = wins.filter(y => y !== w); } else w.el.classList.toggle(d.wa); return draw(); }
-  if (d.app) { const w = wins.find(y => y.k === d.app); if (w && w === topW() && x.closest("#bar") && !small()) w.el.classList.add("min"); else open(d.app); if (d.app === "map") { seenMap = true; save(); } return draw(); }
+  if (d.app) { const w = wins.find(y => y.k === d.app); if (w && w === topW() && x.closest("#bar") && !small()) w.el.classList.add("min"); else open(d.app); return draw(); }
   if (d.l) { li = +d.l; save(); return draw(); }
   if (d.a) { if (d.a !== "reset") sure = false; A[d.a](d); }
 });
-function pickNode(i) { V.map = V.map === i ? null : i; seenMap = true; save(); draw(); }
-document.addEventListener("keydown", e => { const n = e.target.closest?.("[data-node]"); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pickNode(n.dataset.node); } });
-document.addEventListener("input", e => { const x = e.target; if (x.id === "nt") draft[V.desk.id] = x.value; if (x.id === "rk") draft.rk = x.value; if (x.id === "kq") { V.desk.q = x.value; draw(); } if (x.id === "df") { V.desk.f = x.value; draw(); } });
+function pickDep(d) { Object.assign(co, { d, st: 0, sys: null, q: "" }); draw(); }
+document.addEventListener("keydown", e => { const n = e.target.closest?.("[data-d]"); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pickDep(n.dataset.d); } });
+document.addEventListener("input", e => { const x = e.target; if (x.id === "nt") draft[V.desk.id] = x.value; if (x.id === "rk") draft.rk = x.value; if (x.id === "cq") { co.q = x.value; draw(); } if (x.id === "kq") { V.desk.q = x.value; draw(); } if (x.id === "df") { V.desk.f = x.value; draw(); } });
 document.addEventListener("change", e => {
   const x = e.target, d = x.dataset, lap = V.lap.d;
   if (x.id === "ds") { V.desk.st = x.value; draw(); }
@@ -365,6 +389,6 @@ document.addEventListener("pointermove", e => { if (!drag) return; const p = $("
 document.addEventListener("pointerup", () => drag = null);
 document.addEventListener("dblclick", e => { const h = e.target.closest(".tb"); if (h && !e.target.closest("button")) h.parentNode.classList.toggle("max"); });
 
-const h = location.hash.slice(1); draw();
-if (T(h) && main(T(h))) start(h); else if (cur && T(cur)) start(cur); else if (!s.tickets.some(y => y.state !== "New")) start("INC-101");
+const h = location.hash.slice(1); home();
+if (T(h) && main(T(h))) start(h); 
 }

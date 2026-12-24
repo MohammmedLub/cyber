@@ -75,6 +75,13 @@ test("every article sits in exactly one knowledge base", () => {
   const G = require("../guide.js"), D = require("../data.js");
   for (const m of Object.values(D.story)) if (m) assert.equal(G.bases.filter(b => b[1].includes(m.code.split("-")[0])).length, 1, m.code);
 });
+test("company model is complete and connected", () => {
+  const C = require("../company.js"), two = a => assert.ok(Array.isArray(a) && a.length === 2 && a.every(x => x.trim()), JSON.stringify(a)), up = D.seed.services.map(x => x.id);
+  const all = [...Object.keys(D.story)];
+  for (const [k, x] of Object.entries(C.SYS)) { two(x[0]); two(x[1]); x[2].forEach(n => assert.ok(C.SYS[n], k + n)); x[3].forEach(i => assert.ok(all.includes(i), i)); if (x[4]) assert.ok(up.includes(x[4]), x[4]); }
+  for (const [k, d] of Object.entries(C.DEP)) { two(d.n); two(d.d); assert.equal(d.s.length, 4); d.s.forEach(x => { two(x[0]); assert.ok(C.SYS[x[1]], k + x[1]); [2, 3, 4].forEach(i => two(x[i])); assert.ok(C.TEAM[x[5]], x[5]); }); }
+  for (const [k, i] of Object.entries(C.PLAY)) { assert.ok(all.includes(i)); assert.ok(C.DEP[k.slice(0, -1)].s[+k.slice(-1)]); }
+});
 test("people without a ticket cannot be changed", () => { const s = fresh(); bad(s, "entra", { user: "u09", op: "revoke" }, "needTicket"); });
 test("escalation needs the right team and evidence", () => {
   const s = fresh(), id = "INC-101";

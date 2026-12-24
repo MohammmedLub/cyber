@@ -7,7 +7,7 @@ Read `docs/PROGRESS.md` before starting work. Update it at the end.
 ## Parts
 - `index.html` + `assets/`: reference site, NL/FR. Text lives in `assets/content*.js`.
 - `it-map.html`: one-page connection map, EN/FR/NL.
-- `workplace/`: simulator, EN/FR/NL/AR. `engine.js` = rules, `data.js` = people, tickets, texts, `guide.js` = chat lines and step texts, `app.js` = desktop, windows and apps.
+- `workplace/`: simulator, EN/FR/NL/AR. `engine.js` = rules, `data.js` = people, tickets, texts, `company.js` = the first screen: departments, steps, systems, problems (EN/AR), `guide.js` = chat lines and step texts, `app.js` = desktop, windows and apps.
 - `pipeline/incidents.py`: export -> anonymous Parquet -> totals (Polars, DuckDB).
 - `support-agent-demo/`: ticket triage demo in Python.
 
