@@ -35,6 +35,8 @@
 | 22 | Klaar voor het gesprek (pitch + STAR) | Prêt pour l'entretien (pitch + STAR) |
 | 23 | Woordenlijst NL/FR/EN | Glossaire NL/FR/EN |
 
+**`it-map.html`** (NL/FR/EN): interactieve kaart van toestellen, netwerk, identiteit, beveiliging en bedrijfsdiensten + 5 cases met nagebouwde schermen / carte interactive des appareils, réseau, identité, sécurité et services métier + 5 cas avec écrans reconstitués.
+
 Taal kiezen / choisir la langue: knop rechtsboven, of `index.html?lang=nl` / `index.html?lang=fr`.
 
 ## Openen / Ouvrir

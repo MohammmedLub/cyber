@@ -97,6 +97,7 @@ window.CONTENT = {
           items: [
             { title: L(`1 · Het bedrijf`, `1 · L'entreprise`), text: L(`Activiteiten, producten en de Belgische sites.`, `Activités, produits et sites belges.`), link: `bedrijf` },
             { title: L(`2 · Systemen`, `2 · Systèmes`), text: L(`Het IT-landschap van de werkplek: identiteit, toestellen, netwerk, tickets.`, `Le paysage IT du poste de travail : identité, appareils, réseau, tickets.`), link: `it` },
+            { title: L(`Kaart: hoe alles samenhangt`, `Carte : comment tout est relié`), text: L(`Klik op een toestel of dienst: wat gaat stuk, wie lost het op, wat merkt het bedrijf. Met 5 cases, scherm per scherm (NL/FR/EN).`, `Clique sur un appareil ou un service : ce qui tombe en panne, qui répare, l'effet métier. Avec 5 cas, écran par écran (NL/FR/EN).`), href: `it-map.html` },
             { title: L(`3 · Problemen`, `3 · Problèmes`), text: L(`Echte (geanonimiseerde) incidenten, met diagnose en oplossing.`, `Des incidents réels (anonymisés), avec diagnostic et solution.`), link: `problemen` },
             { title: L(`4 · Mensen`, `4 · Personnes`), text: L(`Rollen, wie je wanneer contacteert en hoe je je netwerk opbouwt.`, `Les rôles, qui contacter et quand, et comment construire son réseau.`), link: `mensen` },
             { title: L(`5 · INTEC-koppeling`, `5 · Lien INTEC`), text: L(`Elke module van mijn POP naast de praktijk bij TotalEnergies.`, `Chaque module de mon POP face à la pratique chez TotalEnergies.`), link: `intec` },

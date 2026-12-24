@@ -37,6 +37,7 @@
       h("div", "cards", b.items.map((c) => {
         const tags = (c.tags || []).map((x) => h("span", "tag", esc(x))).join("");
         const inner = h("h4", "", t(c.title)) + h("p", "", t(c.text)) + (tags ? h("div", "tags", tags) : "");
+        if (c.href) return `<a class="card link" href="${esc(c.href)}">${inner}</a>`;
         return c.link ? `<a class="card link" href="#${c.link}">${inner}</a>` : h("div", "card", inner);
       }).join("")),
 
