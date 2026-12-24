@@ -37,6 +37,10 @@
 
 **`it-map.html`** (NL/FR/EN): interactieve kaart van toestellen, netwerk, identiteit, beveiliging en bedrijfsdiensten + 5 cases met nagebouwde schermen / carte interactive des appareils, réseau, identité, sécurité et services métier + 5 cas avec écrans reconstitués.
 
+**`workplace/`** (EN/FR/NL/AR): virtuele IT-werkplek met 12 missies; alle tools delen één set verzonnen gegevens / bureau IT virtuel, 12 missions, données fictives partagées.
+
+**`pipeline/`**: zet een incidentexport lokaal om in anonieme totalen / transforme localement un export d'incidents en totaux anonymes. Zie / voir `docs/AUDIT.md`, `docs/PROGRESS.md`.
+
 Taal kiezen / choisir la langue: knop rechtsboven, of `index.html?lang=nl` / `index.html?lang=fr`.
 
 ## Openen / Ouvrir

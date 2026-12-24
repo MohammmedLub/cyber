@@ -1,0 +1,32 @@
+# Progress
+
+| Phase | State |
+|---|---|
+| 1 Discovery | Done: `AUDIT.md` |
+| 2 Business architecture | Basic: 8 departments, 10 services, general model |
+| 3 Data engineering | Done for invented data. Real export: waiting for permission |
+| 4 Knowledge links | Basic: company map |
+| 5 Virtual workplace | Done: tickets, requests, CMDB, inventory, Autopilot, Intune, Entra ID, console. Basic: changes, problems |
+| 6 Protocols | 12 of the wished library (table below) |
+| 7 Academy | Missions, scores, diagnosis helper, user dialogues. No role-play or timed exam yet |
+| 8 Quality | Tests per part, see `../CLAUDE.md` |
+
+## Protocol library
+| Area | Playable now | Still to do |
+|---|---|---|
+| Windows 11 | Pending restart | Boot, blue screen, performance |
+| Networking | No address, DNS | Wi-Fi, proxy |
+| Intune and Autopilot | Retire a device | Compliance, enrolment, first set-up errors |
+| Entra ID | MFA/TAP, group access | Locked account, conditional access |
+| Security | Secure access, phishing | BitLocker, certificates |
+| Microsoft 365 | SharePoint access | Outlook, Teams, OneDrive |
+| Hardware | Dock and screen | Battery, repair |
+| Mobile | New phone | iPhone enrolment |
+| User lifecycle | Joiner, leaver | Mover |
+| Service management | Major incident | Service levels |
+
+## Known limits
+- Impact and urgency answers are training choices, not company rules.
+- The retirement order follows the owner's process sketch; check it against the company procedure.
+- Arabic, French and Dutch texts have not been checked by a native speaker.
+- The pipeline reads problem families from keywords. Check the "not classified" share before using the totals.
