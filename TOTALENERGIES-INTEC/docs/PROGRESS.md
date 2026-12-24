@@ -6,9 +6,9 @@
 | 2 Business architecture | Basic: 8 departments, 10 services, general model |
 | 3 Data engineering | Done for invented data. Real export: waiting for permission |
 | 4 Knowledge links | Basic: company map |
-| 5 Virtual workplace | Done: tickets, requests, CMDB, inventory, Autopilot, Intune, Entra ID, console. Basic: changes, problems |
+| 5 Virtual workplace | Rebuilt as a desktop with windows: service desk, chat, the user's laptop (settings, browser, Outlook, Teams, console), Entra ID, Intune, inventory sheet, repair bench, map. Basic: changes, problems |
 | 6 Protocols | 17 of the wished library (table below) |
-| 7 Academy | Missions, scores, diagnosis helper, user dialogues. No role-play or timed exam yet |
+| 7 Academy | Step-by-step guide that points at the right button, "on my own" mode, chat with the user, scores. No free-text chat or timed exam yet |
 | 8 Quality | Tests per part, see `../CLAUDE.md` |
 
 ## Protocol library

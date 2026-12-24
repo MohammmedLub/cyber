@@ -7,7 +7,7 @@ Read `docs/PROGRESS.md` before starting work. Update it at the end.
 ## Parts
 - `index.html` + `assets/`: reference site, NL/FR. Text lives in `assets/content*.js`.
 - `it-map.html`: one-page connection map, EN/FR/NL.
-- `workplace/`: simulator, EN/FR/NL/AR. `engine.js` = rules, `data.js` = people, tickets, texts, `app.js` = screens.
+- `workplace/`: simulator, EN/FR/NL/AR. `engine.js` = rules, `data.js` = people, tickets, texts, `guide.js` = chat lines and step texts, `app.js` = desktop, windows and apps.
 - `pipeline/incidents.py`: export -> anonymous Parquet -> totals (Polars, DuckDB).
 - `support-agent-demo/`: ticket triage demo in Python.
 
@@ -16,7 +16,7 @@ Read `docs/PROGRESS.md` before starting work. Update it at the end.
 - Simulator data is fictional. Say so on screen.
 - Do not invent causes or solutions for real incidents. Unknown stays "not classified".
 - No build step and no network calls in the web parts: they must open by double-click.
-- A new mission needs: ticket in `seed`, a `fault` rule in `fixed()`, a `story` in 4 languages, a full-score path in the tests.
+- A new mission needs: ticket in `seed`, a `fault` rule in `fixed()`, a `story` in 4 languages, `changed` and `step` texts in `guide.js`, steps in `stepsOf()`, a full-score path in the tests.
 
 ## Checks
 ```

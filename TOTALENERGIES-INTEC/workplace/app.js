@@ -1,187 +1,358 @@
 {
-const E = Engine, D = Data, $ = i => document.getElementById(i), KEY = "it-workplace-1";
-const LG = ["en", "fr", "nl", "ar"];
+const E = Engine, D = Data, G = Guide, $ = i => document.getElementById(i), KEY = "it-workplace-1", LG = ["en", "fr", "nl", "ar"];
 const esc = x => String(x ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-const T = {
-  brand: ["Virtual IT workplace", "Bureau IT virtuel", "Virtuele IT-werkplek", "مكتب الدعم التقني الافتراضي"],
-  home: ["Missions", "Missions", "Missies", "المهام"], tickets: ["Tickets", "Tickets", "Tickets", "التذاكر"], diag: ["Diagnose", "Diagnostic", "Diagnose", "التشخيص"], cli: ["Laptop console", "Console du portable", "Laptopconsole", "وحدة التحكم"],
-  entra: ["Entra ID", "Entra ID", "Entra ID", "Entra ID"], intune: ["Intune", "Intune", "Intune", "Intune"], autopilot: ["Autopilot", "Autopilot", "Autopilot", "Autopilot"], cmdb: ["CMDB", "CMDB", "CMDB", "CMDB"], stock: ["Inventory", "Inventaire", "Inventaris", "الجرد"],
-  changes: ["Changes and problems", "Changements et problèmes", "Wijzigingen en problemen", "التغييرات والمشاكل"], map: ["Company map", "Carte de l'entreprise", "Bedrijfskaart", "خريطة الشركة"], insights: ["Incident totals", "Totaux des incidents", "Incidenttotalen", "إحصاءات الحوادث"],
-  homeT: ["Your working day", "Ta journée de travail", "Je werkdag", "يوم عملك"],
-  homeP: ["Solve each ticket with the tools in the menu. All tools share the same data: what you change in one, you see in the others.", "Résous chaque ticket avec les outils du menu. Tous partagent les mêmes données : un changement ici se voit partout.", "Los elk ticket op met de tools in het menu. Ze delen dezelfde gegevens: wat je hier wijzigt, zie je overal.", "حُلّ كل تذكرة بالأدوات في القائمة. كل الأدوات تتشارك البيانات نفسها، فما تغيره في واحدة تراه في الأخرى."],
-  code: ["Protocol", "Protocole", "Protocol", "البروتوكول"], mission: ["Mission", "Mission", "Missie", "المهمة"], level: ["Level", "Niveau", "Niveau", "المستوى"], score: ["Score", "Score", "Score", "النتيجة"], state: ["State", "État", "Status", "الحالة"], user: ["User", "Utilisateur", "Gebruiker", "المستخدم"], prio: ["Priority", "Priorité", "Prioriteit", "الأولوية"],
-  open: ["Open", "Ouvrir", "Openen", "افتح"], outage: ["Start the big outage", "Lancer la grande panne", "Start de grote storing", "ابدأ العطل الكبير"], outageP: ["Do this last: it stops the ERP for everyone.", "À faire en dernier : l'ERP s'arrête pour tous.", "Doe dit als laatste: het ERP valt uit voor iedereen.", "اترك هذا للنهاية، فهو يوقف ERP للجميع."],
-  reset: ["Start again from zero", "Recommencer à zéro", "Opnieuw beginnen", "ابدأ من الصفر"], sure: ["Click again to erase your progress", "Clique encore pour effacer ta progression", "Klik nog eens om je voortgang te wissen", "انقر مرة أخرى لمسح تقدمك"],
-  says: ["The user says", "L'utilisateur dit", "De gebruiker zegt", "يقول المستخدم"], effect: ["Business effect", "Effet pour l'entreprise", "Effect voor het bedrijf", "الأثر على العمل"],
-  step: ["Show the next step", "Montrer l'étape suivante", "Toon de volgende stap", "أظهر الخطوة التالية"], proto: ["Protocol", "Protocole", "Protocol", "البروتوكول"], protoP: ["Try it yourself first. Open a step only when you are stuck.", "Essaie d'abord seul. Ouvre une étape seulement si tu es bloqué.", "Probeer eerst zelf. Open een stap alleen als je vastzit.", "حاول بنفسك أولاً، وافتح خطوة فقط عند الحاجة."],
-  tell: ["What to tell the user", "Que dire à l'utilisateur", "Wat zeg je tegen de gebruiker", "ماذا تقول للمستخدم"], risk: ["Risk", "Risque", "Risico", "الخطر"], escal: ["Escalate when", "Escalader quand", "Escaleren wanneer", "صعّد عندما"], result: ["Result", "Résultat", "Resultaat", "النتيجة"], clean: ["No mistakes.", "Aucune erreur.", "Geen fouten.", "بدون أخطاء."], wrongP: ["Priority was not right. Correct:", "La priorité n'était pas juste. Correcte :", "De prioriteit klopte niet. Juist:", "الأولوية غير صحيحة. الصحيحة:"], hints: ["Steps shown:", "Étapes affichées :", "Getoonde stappen:", "الخطوات المعروضة:"],
-  impact: ["Impact", "Impact", "Impact", "التأثير"], urgency: ["Urgency", "Urgence", "Urgentie", "الاستعجال"], high: ["1 High", "1 Élevé", "1 Hoog", "1 عالٍ"], mid: ["2 Medium", "2 Moyen", "2 Middel", "2 متوسط"], low: ["3 Low", "3 Faible", "3 Laag", "3 منخفض"],
-  note: ["Work note", "Note de travail", "Werknotitie", "ملاحظة عمل"], save: ["Save note", "Enregistrer la note", "Notitie opslaan", "حفظ الملاحظة"], assign: ["Assign to team", "Attribuer à l'équipe", "Toewijzen aan team", "تحويل إلى فريق"], ident: ["Check identity", "Vérifier l'identité", "Identiteit controleren", "التحقق من الهوية"], owner: ["Ask the owner for approval", "Demander l'accord du propriétaire", "Goedkeuring van eigenaar vragen", "طلب موافقة المالك"], major: ["Declare major incident", "Déclarer incident majeur", "Groot incident melden", "إعلان حادث كبير"], prob: ["Create problem record", "Créer une fiche problème", "Probleemrecord maken", "إنشاء سجل مشكلة"],
-  test: ["Test with the user", "Tester avec l'utilisateur", "Testen met de gebruiker", "الاختبار مع المستخدم"], resolve: ["Resolve", "Résoudre", "Oplossen", "إغلاق التذكرة"], rcode: ["Resolution code", "Code de résolution", "Oplossingscode", "رمز الحل"], evid: ["Test results saved in the ticket", "Résultats de test dans le ticket", "Testresultaten in het ticket", "نتائج الفحص المحفوظة"], none: ["None yet", "Encore aucun", "Nog geen", "لا يوجد بعد"], tasks: ["Tasks (they tick themselves when the systems are right)", "Tâches (cochées quand les systèmes sont corrects)", "Taken (vinken zichzelf af als de systemen kloppen)", "المهام (تُعلَّم تلقائياً عندما تصبح الأنظمة صحيحة)"],
-  all: ["All", "Tous", "Alle", "الكل"], find: ["Search", "Rechercher", "Zoeken", "بحث"], dev: ["Laptop", "Portable", "Laptop", "الجهاز"], desk: ["At the desk", "Au bureau", "Aan het bureau", "في مكان العمل"], cmd: ["Command (type help)", "Commande (tape help)", "Commando (typ help)", "الأمر (اكتب help)"], runs: ["Run", "Exécuter", "Uitvoeren", "تنفيذ"],
-  dRestart: ["Restart laptop", "Redémarrer le portable", "Laptop herstarten", "إعادة تشغيل الجهاز"], dRelogin: ["Sign in again to secure access", "Reconnecter l'accès sécurisé", "Opnieuw aanmelden bij veilige toegang", "إعادة الدخول للوصول الآمن"], dDock: ["Reset the dock", "Réinitialiser le dock", "Dock resetten", "إعادة ضبط القاعدة"], dCable: ["Change the cable", "Changer le câble", "Kabel vervangen", "تبديل الكابل"], dNeighbour: ["Check the colleague's desk", "Vérifier chez le collègue", "Bij de collega controleren", "فحص مكتب الزميل"],
-  dRollback: ["Roll back the last driver", "Revenir au pilote précédent", "Vorige driver terugzetten", "إعادة التعريف السابق"], dClean: ["Clean temporary files", "Nettoyer les fichiers temporaires", "Tijdelijke bestanden opruimen", "تنظيف الملفات المؤقتة"], dWebmail: ["Open Outlook on the web", "Ouvrir Outlook sur le web", "Outlook op het web openen", "فتح Outlook على الويب"], dProfile: ["Make a new Outlook profile", "Créer un nouveau profil Outlook", "Nieuw Outlook-profiel maken", "إنشاء ملف Outlook جديد"], dAudio: ["Choose the headset in Teams", "Choisir le casque dans Teams", "Headset kiezen in Teams", "اختيار السماعة في Teams"],
-  prioP: ["Several departments stopped: 1 and 1. Security: 2 and 1. One person cannot work: 2 and 2. There is another way to work: 3 and 2. Only annoying: 3 and 3.", "Plusieurs départements arrêtés : 1 et 1. Sécurité : 2 et 1. Une personne ne peut pas travailler : 2 et 2. Il y a une autre solution : 3 et 2. Seulement gênant : 3 et 3.", "Meerdere afdelingen liggen stil: 1 en 1. Beveiliging: 2 en 1. Eén persoon kan niet werken: 2 en 2. Er is een andere manier: 3 en 2. Alleen vervelend: 3 en 3.", "توقف عدة أقسام: 1 و1. أمن: 2 و1. شخص واحد لا يستطيع العمل: 2 و2. يوجد بديل: 3 و2. مزعج فقط: 3 و3."],
-  again: ["Start again", "Recommencer", "Opnieuw", "من جديد"], found: ["Use this protocol", "Utilise ce protocole", "Gebruik dit protocol", "استخدم هذا البروتوكول"], mapP: ["Click a department or service to see what it depends on. Coral means it is stopped now.", "Clique sur un service pour voir ses dépendances. Corail : arrêté maintenant.", "Klik op een afdeling of dienst om de afhankelijkheden te zien. Koraal betekent: nu uitgevallen.", "انقر على قسم أو خدمة لرؤية ما تعتمد عليه. اللون المرجاني يعني أنها متوقفة الآن."], mapN: ["A general model of a large energy company, not the internal structure of TotalEnergies.", "Modèle général d'une grande entreprise d'énergie, pas la structure interne de TotalEnergies.", "Een algemeen model van een groot energiebedrijf, niet de interne structuur van TotalEnergies.", "نموذج عام لشركة طاقة كبيرة، وليس الهيكل الداخلي لشركة TotalEnergies."],
-  l1: ["Departments and their work", "Départements et leur travail", "Afdelingen en hun werk", "الأقسام وأعمالها"], l2: ["Applications", "Applications", "Applicaties", "التطبيقات"], l3: ["Infrastructure", "Infrastructure", "Infrastructuur", "البنية التحتية"],
-  insP: ["Totals only, no names. These sample numbers are invented. Load the report.json that the pipeline makes on your own computer; the file stays in this browser.", "Seulement des totaux, sans noms. Ces chiffres d'exemple sont inventés. Charge le report.json créé sur ton ordinateur ; il reste dans ce navigateur.", "Alleen totalen, geen namen. Deze voorbeeldcijfers zijn verzonnen. Laad de report.json van je eigen computer; het bestand blijft in deze browser.", "إجماليات فقط دون أسماء. هذه الأرقام التجريبية مختلقة. حمّل ملف report.json من جهازك، وسيبقى داخل هذا المتصفح."], load: ["Load report.json", "Charger report.json", "report.json laden", "تحميل report.json"], badfile: ["This is not a report made by the pipeline.", "Ce n'est pas un rapport du pipeline.", "Dit is geen rapport van de pipeline.", "هذا ليس تقريراً من أداة المعالجة."], loaded: ["Your report", "Ton rapport", "Jouw rapport", "تقريرك"], sample: ["Sample", "Exemple", "Voorbeeld", "مثال"],
-  fam: ["Problem family", "Famille de problème", "Probleemfamilie", "عائلة المشكلة"], cnt: ["Tickets", "Tickets", "Tickets", "التذاكر"], share: ["Share %", "Part %", "Aandeel %", "النسبة %"], med: ["Median hours", "Heures médianes", "Mediaan uren", "وسيط الساعات"], nore: ["Not reassigned %", "Non réattribués %", "Niet doorgestuurd %", "دون إعادة تحويل %"], unk: ["not classified", "non classés", "niet ingedeeld", "غير مصنفة"], cand: ["Candidates for problem management", "Candidats pour la gestion des problèmes", "Kandidaten voor probleembeheer", "مرشحة لإدارة المشاكل"], svc: ["Service", "Service", "Dienst", "الخدمة"],
-  appr: ["Approve", "Approuver", "Goedkeuren", "موافقة"], impl: ["Carry out", "Exécuter", "Uitvoeren", "تنفيذ"], empty: ["Nothing here yet. The outage mission uses this screen.", "Rien ici pour l'instant. La mission de la grande panne utilise cet écran.", "Hier staat nog niets. De storingsmissie gebruikt dit scherm.", "لا شيء هنا بعد. مهمة العطل الكبير تستخدم هذه الشاشة."],
-  foot: ["Training simulation. All people, devices and tickets are fictional. Not a Microsoft, ServiceNow or TotalEnergies product. Your progress stays in this browser.", "Simulation de formation. Personnes, appareils et tickets sont fictifs. Ce n'est pas un produit Microsoft, ServiceNow ou TotalEnergies. Ta progression reste dans ce navigateur.", "Trainingssimulatie. Alle personen, toestellen en tickets zijn verzonnen. Geen product van Microsoft, ServiceNow of TotalEnergies. Je voortgang blijft in deze browser.", "محاكاة تدريبية. كل الأشخاص والأجهزة والتذاكر خيالية. ليست منتجاً لشركات Microsoft أو ServiceNow أو TotalEnergies. يبقى تقدمك في هذا المتصفح."],
-  tk: { quarantine: ["CMDB: Quarantine", "CMDB : Quarantine", "CMDB: Quarantine", "CMDB: Quarantine"], inventory: ["Inventory: To recycle", "Inventaire : To recycle", "Inventaris: To recycle", "الجرد: To recycle"], autopilot: ["Autopilot removal requested", "Suppression Autopilot demandée", "Autopilot-verwijdering aangevraagd", "طلب الحذف من Autopilot"], cloud: ["Gone from Autopilot, Intune and Entra", "Absent d'Autopilot, Intune et Entra", "Weg uit Autopilot, Intune en Entra", "محذوف من Autopilot وIntune وEntra"], wipe: ["Secure wipe", "Effacement sécurisé", "Veilig gewist", "مسح آمن"], verify: ["Final check", "Contrôle final", "Eindcontrole", "التحقق النهائي"], disable: ["Account disabled", "Compte désactivé", "Account uitgeschakeld", "تعطيل الحساب"], revoke: ["Sessions revoked", "Sessions révoquées", "Sessies ingetrokken", "إلغاء الجلسات"], mailbox: ["Mailbox given to manager", "Boîte mail donnée au responsable", "Mailbox naar manager", "منح البريد للمدير"], rights: ["Groups and licence removed", "Groupes et licence retirés", "Groepen en licentie verwijderd", "إزالة المجموعات والترخيص"], collect: ["Laptop back in stock", "Portable de retour en stock", "Laptop terug in voorraad", "إعادة الجهاز إلى المخزون"], account: ["Account created", "Compte créé", "Account aangemaakt", "إنشاء الحساب"], group: ["Role group added", "Groupe du rôle ajouté", "Rolgroep toegevoegd", "إضافة مجموعة الدور"], licence: ["Licence on", "Licence active", "Licentie aan", "تفعيل الترخيص"], laptop: ["Laptop given", "Portable remis", "Laptop gegeven", "تسليم الجهاز"], firstlogin: ["First sign-in works", "Première connexion réussie", "Eerste aanmelding werkt", "نجاح أول تسجيل دخول"] },
-};
-const NAV = ["home", "tickets", "diag", "cli", "cmdb", "stock", "autopilot", "intune", "entra", "changes", "map", "insights"];
-const DESK = [["restart", "dRestart"], ["relogin", "dRelogin"], ["dock", "dDock"], ["cable", "dCable"], ["neighbour", "dNeighbour"], ["rollback", "dRollback"], ["clean", "dClean"], ["webmail", "dWebmail"], ["profile", "dProfile"], ["audio", "dAudio"]];
-
 let mem = {}; try { mem = JSON.parse(localStorage[KEY] || "{}"); } catch (e) {}
+let li = LG.indexOf(new URLSearchParams(location.search).get("lang")); if (li < 0) li = LG.indexOf(mem.l); if (li < 0) li = Math.max(0, LG.indexOf((navigator.language || "").slice(0, 2)));
 let s = mem.s || E.clone(D.seed);
 /* Progress saved by an older version gets the new missions added. */
 for (const k of ["users", "devices", "tickets"]) D.seed[k].forEach(x => { if (!s[k].some(y => y.id === x.id)) s[k].push(E.clone(x)); });
-let  steps = mem.steps || {}, li = LG.indexOf(new URLSearchParams(location.search).get("lang"));
-if (li < 0) li = LG.indexOf(mem.l); if (li < 0) li = Math.max(0, LG.indexOf((navigator.language || "").slice(0, 2)));
-let view = "home", tid = null, dev = "LAP-05", q = "start", sel = null, filt = { text: "", state: "" }, logs = {}, rep = window.SAMPLE_REPORT, own = false, draft = {}, sure = false;
-const t = a => a[li], tr = k => t(T[k]);
-const save = () => { try { localStorage[KEY] = JSON.stringify({ s, steps, l: LG[li] }); } catch (e) {} };
-const say = r => { $("msg").textContent = r ? t(r.msg) : ""; $("msg").className = r && !r.ok ? "no" : ""; };
-const btn = (act, label, x = "") => `<button type="button" data-a="${act}" ${x}>${esc(label)}</button>`;
-const opts = (list, cur) => list.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${v == cur ? " selected" : ""}>${esc(l)}</option>`; }).join("");
-const table = (heads, rows) => `<div class="scroll"><table><thead><tr>${heads.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-const uname = id => esc(E.user(s, id)?.name || "");
-const tag = (x, k = "") => `<span class="tag ${k}">${esc(x)}</span>`;
-const yes = b => b ? tag("Yes", "ok") : tag("No");
-const main = x => x.id !== "INC-111";
-const person = x => E.user(s, x.subject || x.caller);
+let cur = mem.cur || null, chat = mem.chat || {}, guided = mem.guided !== false, sure = false;
+const V = { desk: { p: "inc", id: null, f: "", st: "" }, chat: null, lap: { d: "LAP-05", app: null, set: "net", page: "erp", dm: "" }, entra: { p: "users", id: null, tab: "auth" }, intune: { p: "dev", id: null }, bench: { d: "LAP-21", p: "sys" }, map: null, diag: "start" };
+let logs = {}, draft = {}, code = {}, clip = "", shown = {}, busy = null, crashed = {}, loggedOut = {}, rep = window.SAMPLE_REPORT, own = false, seenMap = !!mem.seenMap;
+const t = a => a[li], u = k => t(G.ui[k]), T = id => E.ticket(s, id), C = () => cur && T(cur);
+const save = () => { try { localStorage[KEY] = JSON.stringify({ s, l: LG[li], cur, chat, guided, seenMap }); } catch (e) {} };
+const rtl = li => li === 3 ? 'dir="rtl"' : 'dir="ltr"';
+const subj = x => E.user(s, x.subject || x.caller), uname = id => esc(E.user(s, id)?.name || "");
+const I = { desk: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5", chat: "M5 5h14v10H10l-5 4zM9 10h.01M12 10h.01M15 10h.01", lap: "M5 5h14v10H5zM2 19h20l-2-4H4z", entra: "M12 3l9 8-9 4-9-4zM3 11v4l9 5 9-5v-4", intune: "M3 5h12v9H3zM17 9h4v11h-6v-4M6 18h6", sheet: "M4 4h16v16H4zM4 9h16M4 14h16M10 4v16", bench: "M14 6a4 4 0 0 1 5 5l-9 9-4-4 9-9zM5 5l4 4", map: "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4", data: "M4 20V10M10 20V4M16 20v-8M21 20H3",
+  gear: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2", web: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c4 5 4 13 0 18M12 3c-4 5-4 13 0 18", mail: "M3 6h18v12H3zM3 7l9 7 9-7", term: "M3 5h18v14H3zM7 9l3 3-3 3M12 15h5", ev: "M5 3h14v18H5zM8 8h8M8 12h8M8 16h4", dm: "M8 8h8v8H8zM10 4v4M14 4v4M10 16v4M14 16v4M4 10h4M4 14h4M16 10h4M16 14h4", lock: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4", team: "M4 8h11v9H4zM15 11l5-3v9l-5-3" };
+const ic = (k, c) => `<span class="ic" style="--c:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg></span>`;
+const APPS = { desk: ["Service desk", "#1f5f56"], chat: ["Chat", "#5b5fc7"], lap: ["User's laptop", "#3b4a59"], entra: ["Entra ID", "#0f6cbd"], intune: ["Intune", "#1b7f9c"], sheet: ["Inventory", "#107c41"], bench: ["Workbench", "#8a5a12"], map: ["Company map", "#b3452f"], data: ["Incident data", "#6a4b8c"] };
+const LAPS = { gear: ["Settings", "#5a6b78"], web: ["Browser", "#1b7fc4"], mail: ["Outlook", "#0f6cbd"], team: ["Teams", "#5b5fc7"], lock: ["Secure access", "#1d7a5c"], term: ["PowerShell", "#23395b"], ev: ["Event Viewer", "#7a5a2a"], dm: ["Device Manager", "#5d5d6b"] };
+const b = (a, l, x = "", c = "") => `<button type="button" data-a="${a}" ${x}${c ? ` class="${c}"` : ""}>${esc(l)}</button>`;
+const opts = (l, c) => l.map(o => { const [v, n] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${v == c ? " selected" : ""}>${esc(n)}</option>`; }).join("");
+const table = (h, r) => `<div class="tw"><table><thead><tr>${h.map(x => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${r.map(c => `<tr>${c.map(x => `<td>${x}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${h.length}">No records</td></tr>`}</tbody></table></div>`;
+const pill = (x, c = "") => `<span class="pill ${c}">${esc(x)}</span>`, yn = (v, bad) => pill(v ? "Yes" : "No", v ? (bad ? "r" : "g") : "");
+const pr = x => { const p = E.priority(x); return pill(["", "1 - Critical", "2 - High", "3 - Moderate", "4 - Low", "5 - Planning"][p], p < 3 ? "r" : p === 3 ? "y" : ""); };
+const sp = x => pill(x.state, x.state === "Resolved" ? "g" : x.state === "New" ? "y" : "");
+const lk = (a, l, x) => b(a, l, x, "lk"), side = (items, c, a) => `<nav class="side">${items.map(([k, l]) => `<button type="button" data-a="${a}" data-p="${k}"${k === c ? ' aria-current="true"' : ""}>${esc(l)}</button>`).join("")}</nav>`;
+const main = x => x.id !== "INC-111", has = (x, re) => x.evidence.some(e => re.test(e));
 
-const V = {
-  home() {
-    const done = s.tickets.filter(x => main(x) && x.state === "Resolved"), n = s.tickets.filter(main).length;
-    return `<h1>${tr("homeT")}</h1><p>${tr("homeP")}</p><p><b>${done.length} / ${n}</b>${done.length ? ` · ${tr("score")} ${Math.round(done.reduce((a, x) => a + x.score, 0) / done.length)} / 100` : ""}</p>` +
-      table([tr("code"), tr("mission"), tr("level"), tr("state"), tr("score"), ""], s.tickets.filter(main).map(x => { const m = D.story[x.id]; return [esc(m.code), esc(t(m.title)), m.level, tag(x.state, x.state === "Resolved" ? "ok" : ""), x.state === "Resolved" ? x.score : "", btn("ticket", tr("open"), `data-id="${x.id}" aria-label="${esc(tr("open") + " " + x.id)}"`)]; })) +
-      `<div class="row">${s.tickets.some(x => x.id === "INC-110") ? "" : btn("outage", tr("outage"))}${btn("reset", sure ? tr("sure") : tr("reset"))}</div>${s.tickets.some(x => x.id === "INC-110") ? "" : `<p class="mute">${tr("outageP")}</p>`}`;
-  },
-  tickets() {
-    if (tid) return ticketView(E.ticket(s, tid));
-    return `<h1>${tr("tickets")}</h1><div class="row"><label>${tr("find")}<input id="ft" data-f="text" value="${esc(filt.text)}"></label><label>${tr("state")}<select id="fs" data-f="state">${opts([["", tr("all")], "New", "In progress", "Resolved"], filt.state)}</select></label></div><div id="list">${ticketList()}</div>`;
-  },
-  diag() {
-    const go = q.startsWith("INC") ? D.story[q] : null;
-    if (go) { const has = E.ticket(s, q); return `<h1>${tr("diag")}</h1><div class="panel"><h2>${esc(go.code)} · ${esc(t(go.title))}</h2><p>${tr("found")}:</p><ol>${go.steps.map(x => `<li>${esc(t(x))}</li>`).join("")}</ol><p><b>${tr("escal")}:</b> ${esc(t(go.esc))}</p><p><b>${tr("risk")}:</b> ${esc(t(go.risk))}</p><div class="row">${has ? btn("ticket", tr("open") + " " + q, `data-id="${q}"`) : ""}${btn("q", tr("again"), 'data-id="start"')}</div></div>`; }
-    const n = D.tree[q];
-    return `<h1>${tr("diag")}</h1><div class="panel"><h2>${esc(t(n.q))}</h2><div class="row">${n.a.map(([l, to]) => btn("q", t(l), `data-id="${to.split(":")[1]}"`)).join("")}</div>${q === "start" ? "" : btn("q", tr("again"), 'data-id="start"')}</div>`;
-  },
-  cli() {
-    const d = E.device(s, dev);
-    return `<h1>${tr("cli")}</h1><div class="row"><label>${tr("dev")}<select id="dv">${opts(s.devices.filter(x => x.user).map(x => [x.id, `${x.id} · ${E.user(s, x.user).name}`]), dev)}</select></label></div>` +
-      (d.user ? `<div class="two"><div><pre id="out" tabindex="0">${esc((logs[dev] || "PS C:\\> ").trimEnd())}</pre><form id="cf" class="row"><label>${tr("cmd")}<input class="cli" id="ci" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="main">${tr("runs")}</button></form></div><div class="panel"><h2>${tr("desk")}</h2>${DESK.map(([o, k]) => `<div>${btn("desk", tr(k), `data-op="${o}"`)}</div>`).join("")}</div></div>` : "");
-  },
-  cmdb: () => `<h1>CMDB</h1>` + table(["Device", "Model", "User", "Status", ""], s.devices.map(d => [d.id, esc(d.model), uname(d.user), `<select data-as="cmdb" data-id="${d.id}" aria-label="Status ${d.id}">${opts(["In use", "In stock", "Quarantine", "Retired"], d.cmdb)}</select>`,
-    d.user ? btn("asset", "Collect device", `data-op="collect" data-id="${d.id}"`) : `<div class="row"><select id="g-${d.id}" aria-label="User for ${d.id}" style="width:auto">${opts(s.users.filter(u => !E.deviceOf(s, u.id)).map(u => [u.id, u.name]))}</select>${btn("give", "Give to user", `data-id="${d.id}"`)}</div>`])),
-  stock: () => `<h1>${tr("stock")}</h1>` + table(["Device", "Model", "Stock status", "Wiped", "", ""], s.devices.map(d => [d.id, esc(d.model), `<select data-as="stock" data-id="${d.id}" aria-label="Stock status ${d.id}">${opts(["Issued", "In stock", "To recycle"], d.stock)}</select>`, yes(d.wiped), btn("asset", "BIOS secure wipe", `data-op="wipe" data-id="${d.id}"`), btn("asset", "Final check", `data-op="verify" data-id="${d.id}"`)])),
-  autopilot: () => `<h1>Autopilot</h1>` + table(["Device", "Registered", "Removal requested", ""], s.devices.map(d => [d.id, yes(d.autopilot), yes(d.apRequested), btn("asset", "Request removal", `data-op="apRequest" data-id="${d.id}"`)])),
-  intune: () => `<h1>Intune</h1>` + table(["Device", "User", "Managed", "Restart needed", "", ""], s.devices.map(d => [d.id, uname(d.user), yes(d.intune), d.intune && d.restart ? tag("Yes", "bad") : tag("No"), d.intune ? btn("asset", "Sync", `data-op="sync" data-id="${d.id}"`) : "", d.intune ? btn("asset", "Delete record", `data-op="intuneDelete" data-id="${d.id}"`) : ""])),
-  entra() {
-    const u = E.user(s, sel) || s.users[0]; sel = u.id;
-    const o = (op, l) => btn("entra", l, `data-op="${op}"`);
-    return `<h1>Entra ID</h1><div class="row"><label>${tr("user")}<select id="eu">${opts(s.users.map(x => [x.id, `${x.name} · ${x.dept}`]), u.id)}</select></label></div>` +
-      table(["Account", "MFA", "Licence", "Sessions revoked", "Password reset", "Mailbox access"], [[tag(u.account, u.account === "enabled" ? "ok" : "bad"), esc(u.mfa), yes(u.licence), yes(u.revoked), yes(u.pwReset), uname(u.mailboxTo) || "–"]]) +
-      `<div class="row">${u.account === "none" ? o("create", "Create account") : (u.account === "enabled" ? o("disable", "Disable account") : o("enable", "Enable account")) + o("revoke", "Revoke sessions") + o("resetPassword", "Reset password") + o("tap", "Create Temporary Access Pass") + o("licence", u.licence ? "Remove licence" : "Add licence") + o("mailbox", "Give mailbox to manager") + o("delete", "Delete account")}</div>` +
-      `<h2>Groups</h2>${table(["Group", ""], u.groups.map(g => [esc(g), btn("entra", "Remove", `data-op="removeGroup" data-g="${esc(g)}" aria-label="Remove ${esc(g)}"`)]))}<div class="row"><label>Group<select id="gr">${opts(["GRP-Project-Files", "GRP-Procurement", "GRP-Finance", "GRP-CRM", "GRP-Managers"])}</select></label>${o("addGroup", "Add to group")}</div>` +
-      `<h2>Devices</h2>` + table(["Device", "In Entra", ""], s.devices.filter(d => d.user === u.id || !d.user).map(d => [d.id, yes(d.entra), (d.keys || []).map(k => btn("entra", "Use BitLocker key " + k, `data-op="bitlocker" data-g="${k}"`)).join(" ") + (d.entra ? " " + btn("asset", "Delete device", `data-op="entraDelete" data-id="${d.id}"`) : "")]));
-  },
-  changes: () => `<h1>${tr("changes")}</h1>` + (s.changes.length + s.problems.length ? table(["Record", tr("svc"), tr("state"), ""], [...s.changes.map(c => [c.id, esc(E.service(s, c.service).name), tag(c.state, c.state === "Done" ? "ok" : ""), c.state === "Done" ? "" : `<div class="row">${btn("change", tr("appr"), `data-id="${c.id}" data-step="approve"`)}${btn("change", tr("impl"), `data-id="${c.id}" data-step="implement"`)}</div>`]), ...s.problems.map(p => [p.id, esc(p.service && E.service(s, p.service).name), tag(p.state), btn("ticket", p.ticket, `data-id="${p.ticket}"`)])]) : `<p>${tr("empty")}</p>`),
-  map() {
-    const deps = id => { const x = E.service(s, id); return [id, ...x.needs.flatMap(deps)]; };
-    const p = s.processes.find(x => x[0] === sel), rel = new Set(p ? p[2].flatMap(deps) : E.service(s, sel) ? deps(sel) : []);
-    const users = s.processes.filter(x => x[2].flatMap(deps).includes(sel)).map(x => x[0]);
-    const cell = (id, l, up, on) => btn("sel", l, `data-id="${id}" class="${up ? "" : "down "}${on ? "rel" : ""}" aria-pressed="${sel === id}"`).replace(/aria-pressed="(true|false)"/, "");
-    const lay = (h, c) => `<div class="layer"><h2>${h}</h2><div class="cells">${c}</div></div>`;
-    return `<h1>${tr("map")}</h1><p>${tr("mapP")}</p><div class="layers">${lay(tr("l1"), s.processes.map(x => cell(x[0], `${x[0]}: ${t(x[1])}`, x[2].every(y => E.isUp(s, y)), sel === x[0] || users.includes(x[0]))).join(""))}${[2, 3].map(n => lay(tr("l" + n), s.services.filter(x => x.layer === n).map(x => cell(x.id, x.name, E.isUp(s, x.id), rel.has(x.id))).join(""))).join("")}</div><p class="mute">${tr("mapN")}</p>`;
-  },
-  insights() {
-    const n = x => x == null ? "–" : Number(x).toLocaleString(LG[li]), max = Math.max(1, ...rep.families.map(f => +f.tickets || 0));
-    return `<h1>${tr("insights")}</h1><p>${tr("insP")}</p><label>${tr("load")}<input type="file" id="rf" accept=".json,application/json"></label><h2>${own ? tr("loaded") : tr("sample")}: ${n(rep.total)} ${tr("cnt")}, ${n(rep.not_classified)} ${tr("unk")}</h2>` +
-      table([tr("fam"), "", tr("cnt"), tr("share"), tr("med"), tr("nore")], rep.families.map(f => [esc(f.name), `<span class="bar" style="width:${Math.round(140 * f.tickets / max)}px"></span>`, n(f.tickets), n(f.share), n(f.median_hours), n(f.no_reassign_pct)])) +
-      `<h2>${tr("cand")}</h2>` + table([tr("svc"), tr("fam"), tr("cnt"), tr("med")], (rep.problem_candidates || []).map(f => [esc(f.service), esc(f.family), n(f.tickets), n(f.median_hours)]));
-  },
+/* ---------- windows ---------- */
+let wins = [], z = 1;
+const small = () => innerWidth <= 900;
+function open(k) {
+  let w = wins.find(x => x.k === k);
+  if (!w) {
+    const el = document.createElement("section"), W = $("desktop").clientWidth, H = $("desktop").clientHeight, n = wins.filter(x => x.k !== "chat").length % 3;
+    el.className = "win"; el.dataset.w = k; el.setAttribute("aria-label", APPS[k][0]);
+    const cw = Math.max(300, Math.min(370, W * .36)), ch = k === "chat";
+    Object.assign(el.style, ch ? { left: W - cw - 10 + "px", top: "10px", width: cw + "px", height: H - 20 + "px" } : { left: 10 + n * 14 + "px", top: 10 + n * 14 + "px", width: Math.max(320, W - cw - 30 - n * 14) + "px", height: H - 20 - n * 14 + "px" });
+    if (k === "map" || k === "data") el.style.width = Math.min(W - 40, 900) + "px";
+    el.innerHTML = `<div class="tb">${ic(k, APPS[k][1])}<b>${esc(APPS[k][0])}</b><button type="button" data-wa="min" aria-label="Minimise ${esc(APPS[k][0])}">–</button><button type="button" data-wa="max" aria-label="Maximise ${esc(APPS[k][0])}">□</button><button type="button" data-wa="close" aria-label="Close ${esc(APPS[k][0])}">✕</button></div><div class="body"></div>`;
+    $("desktop").append(el); w = { k, el }; wins.push(w);
+  }
+  w.el.classList.remove("min"); front(w);
+}
+function front(w) { w.el.style.zIndex = w.z = ++z; }
+const topW = () => wins.filter(w => !w.el.classList.contains("min")).sort((a, c) => c.z - a.z)[0];
+function toast(msg, no) { const d = document.createElement("div"); d.textContent = msg; if (no) d.className = "no"; d.dir = "auto"; $("toasts").replaceChildren(d); setTimeout(() => d.remove(), no ? 6000 : 3000); }
+
+/* ---------- service desk ---------- */
+const devOf = x => x.device ? E.device(s, x.device) : E.deviceOf(s, x.subject || x.caller);
+const R = {};
+R.desk = () => {
+  const v = V.desk; let p;
+  if (v.id && T(v.id)) p = form(T(v.id));
+  else if (v.p === "inc" || v.p === "req") {
+    const l = s.tickets.filter(x => (x.kind === "incident") === (v.p === "inc") && (!v.st || x.state === v.st) && (x.id + uname(x.caller) + D.story[x.id].title.join()).toLowerCase().includes(v.f.toLowerCase()));
+    p = `<h1>${v.p === "inc" ? "Incidents" : "Requests"}</h1><div class="row"><input id="df" placeholder="Search" aria-label="Search" value="${esc(v.f)}"><select id="ds" aria-label="State">${opts([["", "All states"], "New", "In progress", "Resolved"], v.st)}</select></div>` +
+      table(["Number", "Priority", "State", "Caller", "Short description", "Assigned to"], l.map(x => [lk("tk", x.id, `data-id="${x.id}"`), pr(x), sp(x), uname(x.caller), `<span dir="auto">${esc(t(D.story[x.id].title))}</span>`, esc(x.team)]));
+  } else if (v.p === "chg") p = `<h1>Changes</h1>` + table(["Number", "Service", "State", ""], s.changes.map(c => [c.id, esc(E.service(s, c.service).name), pill(c.state, c.state === "Done" ? "g" : "y"), c.state === "Done" ? "" : `<div class="row">${b("chg", "Approve", `data-id="${c.id}" data-op="approve"`)}${b("chg", "Implement", `data-id="${c.id}" data-op="implement"`)}</div>`]));
+  else if (v.p === "prb") p = `<h1>Problems</h1>` + table(["Number", "From", "State"], s.problems.map(x => [x.id, lk("tk", x.ticket, `data-id="${x.ticket}"`), pill(x.state, "y")]));
+  else if (v.p === "ci") p = v.d ? asset(E.device(s, v.d)) : `<h1>Assets (CMDB)</h1>` + table(["Device", "Model", "Status", "Assigned to", "Department"], s.devices.map(d => [lk("ci", d.id, `data-id="${d.id}"`), esc(d.model), pill(d.cmdb, d.cmdb === "Quarantine" ? "y" : ""), uname(d.user), esc(E.user(s, d.user)?.dept || "")]));
+  else p = know();
+  return `<div style="display:contents;--sb:#17332f;--sc:#e2efeb;--sa:#2f6e63">${side([["inc", "Incidents"], ["req", "Requests"], ["chg", "Changes"], ["prb", "Problems"], ["ci", "Assets (CMDB)"], ["kb", "Knowledge"]], v.p, "dp")}</div><div class="pane" data-s="desk${v.p}${v.id || ""}${v.d || ""}">${p}</div>`;
 };
-function ticketList() {
-  const w = filt.text.toLowerCase(), rows = s.tickets.filter(x => (!filt.state || x.state === filt.state) && (x.id + " " + E.user(s, x.caller).name + " " + D.story[x.id].title.join(" ")).toLowerCase().includes(w));
-  return rows.length ? table(["ID", tr("user"), tr("mission"), tr("prio"), tr("state"), ""], rows.map(x => [x.id, uname(x.caller), esc(t(D.story[x.id].title)), "P" + E.priority(x), tag(x.state, x.state === "Resolved" ? "ok" : ""), btn("ticket", tr("open"), `data-id="${x.id}" aria-label="${esc(tr("open") + " " + x.id)}"`)])) : `<p>${tr("none")}</p>`;
+function form(x) {
+  const m = D.story[x.id], off = x.state === "Resolved" ? "disabled" : "", d = devOf(x), F = (l, c) => `<label class="fld"><span>${l}</span>${c}</label>`, L = [[1, "1 - High"], [2, "2 - Medium"], [3, "3 - Low"]];
+  return `<div class="crumb">${b("tk", "‹ Back to list", 'data-id=""')}</div>
+  <div class="cmd"><h1 style="margin-right:auto">${x.id}</h1>${x.kind === "incident" ? b("major", "Declare major incident", off) + b("problem", "Create problem") : ""}${b("askOwner", x.approved ? "Approved by owner ✓" : "Request approval", off)}${b("resolve", "Resolve", off + ' data-k="resolve"', "pri")}</div>
+  <h2 dir="auto">${esc(t(m.title))}</h2>
+  <div class="grid">${F("Caller", `<b>${lk("usr", E.user(s, x.caller).name, `data-id="${x.caller}"`)}</b>`)}${F("State", `<b>${sp(x)}</b>`)}${F("Department", `<b>${esc(E.user(s, x.caller).dept)}</b>`)}${F("Priority", `<b>${pr(x)}</b>`)}
+  ${F("Service", `<b>${esc(x.service ? E.service(s, x.service).name : "Workplace")}</b>`)}${F("Impact", `<select data-tf="impact" ${off}>${opts(L, x.impact)}</select>`)}${F("Device", `<b>${d ? lk("ci", d.id, `data-id="${d.id}"`) : "–"}</b>`)}${F("Urgency", `<select data-tf="urgency" ${off}>${opts(L, x.urgency)}</select>`)}</div>
+  <div class="row"><span class="sm">Assignment group</span><select id="tm" aria-label="Assignment group" ${off}>${opts(E.TEAMS, x.team)}</select>${b("assign", "Assign", off)}</div>
+  ${x.tasks.length ? `<div class="box"><h2>Tasks</h2>${x.tasks.map(k => `<div>${E.TASKS[k](s, x) ? pill("Done", "g") : pill("Open")} <span dir="auto">${esc(t(G.step[{ inventory: "sheet", autopilot: "apreq", cloud: "endel", group: "group", laptop: "give", firstlogin: "tap" }[k] || k]))}</span></div>`).join("")}</div>` : ""}
+  <div class="box"><h2>Work notes</h2><textarea id="nt" aria-label="Work note" placeholder="What did you see? What did you do?" ${off}>${esc(draft[x.id])}</textarea>${b("note", "Post", off)}
+  <ul class="act">${[...x.notes].reverse().map(n => `<li><b>${esc(n.by)}</b><br>${esc(n.text)}</li>`).join("")}${x.evidence.map(e => `<li class="sys">Test result: ${esc(e)}</li>`).join("")}</ul></div>
+  <div class="row"><span class="sm">Resolution code</span><select id="rc" aria-label="Resolution code" ${off}>${opts([["", "– None –"], ...E.CODES], x.code || code[x.id] || "")}</select></div>`;
 }
-function ticketView(x) {
-  const m = D.story[x.id], c = E.user(s, x.caller), ul = LG.indexOf(c.lang), done = x.state === "Resolved", dis = done ? "disabled" : "", k = steps[x.id] || 0, L = [[1, tr("high")], [2, tr("mid")], [3, tr("low")]];
-  const both = a => `<p class="quote" lang="${c.lang}" dir="ltr">“${esc(a[ul])}”</p>${ul === li ? "" : `<p class="mute" dir="auto">${esc(t(a))}</p>`}`;
-  const proc = s.processes.find(p => p[0] === c.dept), d = E.deviceOf(s, x.caller);
-  const guide = `<h2>${tr("proto")} ${esc(m.code)}</h2>${done ? "" : `<p class="mute">${tr("protoP")}</p>`}<ol>${m.steps.slice(0, done ? 9 : k).map(y => `<li>${esc(t(y))}</li>`).join("")}</ol>${!done && k < m.steps.length ? btn("step", tr("step")) : ""}<h3>${tr("escal")}</h3><p>${esc(t(m.esc))}</p><h3>${tr("risk")}</h3><p>${esc(t(m.risk))}</p>${done || k >= m.steps.length ? `<h3>${tr("tell")}</h3>${both(m.tell)}` : ""}`;
-  return `<div class="row"><h1>${x.id} · ${esc(t(m.title))}</h1>${tag(x.state, done ? "ok" : "")}${tag("P" + E.priority(x), E.priority(x) < 3 ? "bad" : "")}${x.major ? tag("Major", "bad") : ""}${x.parent ? tag("→ " + x.parent) : ""}</div>
-  <ul class="chain"><li>${esc(c.name)}</li><li>${esc(c.dept)}</li>${proc ? `<li>${esc(t(proc[1]))}</li>` : ""}${x.service ? `<li${done ? "" : ' class="bad"'}>${esc(E.service(s, x.service).name)}</li>` : ""}${x.device ? `<li>${x.device}</li>` : ""}</ul>
-  ${done && !x.byParent ? `<div class="panel"><h2>${tr("result")}: ${x.score} / 100</h2>${x.mistakes.length ? `<ul>${x.mistakes.map(y => `<li>${esc(t(y))}</li>`).join("")}</ul>` : `<p>${x.priorityOk ? tr("clean") : ""}</p>`}${x.priorityOk ? "" : `<p>${tr("wrongP")} P${x.expected}</p>`}<p class="mute">${tr("hints")} ${k} / ${m.steps.length}</p></div>` : ""}
-  <div class="two"><div><h2>${tr("says")}</h2>${both(m.say)}<p><b>${tr("effect")}:</b> ${esc(t(m.effect))}</p>
-  <div class="row"><label>${tr("impact")}<select data-tf="impact" ${dis}>${opts(L, x.impact)}</select></label><label>${tr("urgency")}<select data-tf="urgency" ${dis}>${opts(L, x.urgency)}</select></label></div><p class="mute">${tr("prioP")}</p>
-  ${x.tasks.length ? `<h2>${tr("tasks")}</h2><ul class="tasks">${x.tasks.map(y => `<li>${E.TASKS[y](s, x) ? tag("✓", "ok") : tag("–")} ${esc(t(T.tk[y]))}</li>`).join("")}</ul>` : ""}
-  <div class="row">${d ? btn("goto", tr("cli") + " " + d.id, `data-v="cli" data-d="${d.id}"`) : ""}${btn("goto", "Entra ID: " + person(x).name, `data-v="entra" data-u="${person(x).id}"`)}${x.device ? btn("goto", "CMDB", 'data-v="cmdb"') : ""}</div>
-  <div class="row">${btn("identity", tr("ident") + (x.identity ? " ✓" : ""), dis)}${btn("askOwner", tr("owner") + (x.approved ? " ✓" : ""), dis)}${x.kind === "incident" ? btn("major", tr("major"), dis) + btn("problem", tr("prob")) : ""}</div>
-  <label>${tr("note")}<textarea id="nt" ${dis}>${esc(draft[x.id])}</textarea></label>${btn("note", tr("save"), dis)}
-  ${x.notes.length ? `<ul>${x.notes.map(n => `<li><b>${esc(n.by)}:</b> ${esc(n.text)}</li>`).join("")}</ul>` : ""}
-  <p class="mute">${tr("evid")}: ${x.evidence.length ? x.evidence.map(esc).join(" · ") : tr("none")}</p>
-  <div class="row"><label>${tr("assign")}<select id="tm" ${dis}>${opts(E.TEAMS, x.team)}</select></label>${btn("assign", tr("assign"), dis)}</div>
-  <div class="row">${btn("test", tr("test") + (x.tested ? " ✓" : ""), dis)}<label>${tr("rcode")}<select id="rc" ${dis}>${opts([["", "–"], ...E.CODES], x.code || draft[x.id + "c"] || "")}</select></label><button type="button" class="main" data-a="resolve" ${dis}>${tr("resolve")}</button></div></div>
-  <aside class="panel">${guide}</aside></div>`;
+function asset(d) {
+  const w = E.user(s, d.user), pc = w && s.processes.find(p => p[0] === w.dept);
+  return `<div class="crumb">${b("ci", "‹ All assets", 'data-id=""')}</div><h1>${d.id}</h1><div class="grid"><label class="fld"><span>Model</span><b>${esc(d.model)}</b></label><label class="fld"><span>Status</span><select data-as="cmdb" data-id="${d.id}">${opts(["In use", "In stock", "Quarantine", "Retired"], d.cmdb)}</select></label><label class="fld"><span>User</span><b>${w ? lk("usr", w.name, `data-id="${w.id}"`) : "–"}</b></label></div>
+  ${w ? `<div class="box"><h2>Relations</h2><p>${d.id} → ${esc(w.name)} → ${esc(w.dept)}${pc ? ` → ${esc(pc[1][0])} → ${pc[2].map(i => esc(E.service(s, i).name)).join(", ")}` : ""}</p></div>${b("as", "Collect device from user", `data-op="collect" data-id="${d.id}"`)}` : `<div class="row"><select id="gu" aria-label="New user">${opts([["", "– Choose user –"], ...s.users.filter(y => !E.deviceOf(s, y.id)).map(y => [y.id, y.name])], V.gu)}</select>${b("give", "Assign to user", `data-id="${d.id}"`)}</div>`}`;
 }
-function draw(focus) {
-  document.documentElement.lang = LG[li]; document.documentElement.dir = li === 3 ? "rtl" : "ltr";
-  $("brand").textContent = tr("brand"); $("foot").textContent = tr("foot");
-  $("langs").innerHTML = ["EN", "FR", "NL", "ع"].map((x, i) => `<button type="button" data-l="${i}" aria-pressed="${i === li}" aria-label="${["English", "Français", "Nederlands", "العربية"][i]}">${x}</button>`).join("");
-  $("nav").innerHTML = NAV.map(k => `<button type="button" data-nav="${k}"${k === view ? ' aria-current="page"' : ""}>${esc(tr(k))}</button>`).join("");
-  $("view").innerHTML = V[view](); const o = $("out"); if (o) o.scrollTop = o.scrollHeight;
-  if (focus) document.querySelector(focus)?.focus({ preventScroll: true });
+function know() {
+  const v = V.desk, n = D.tree[V.diag], k = v.kb && D.story[v.kb];
+  if (k) return `<div class="crumb">${b("kb", "‹ Knowledge", 'data-id=""')}</div><div ${rtl(li)} style="display:grid;gap:10px"><h1>${esc(k.code)} · ${esc(t(k.title))}</h1><ol>${k.steps.map(x => `<li>${esc(t(x))}</li>`).join("")}</ol><p>${esc(t(k.risk))}</p><p><b>“${esc(t(k.tell))}”</b></p></div>`;
+  return `<h1>Knowledge</h1><div class="box" ${rtl(li)}><h2>${esc(t(n.q))}</h2><div class="row">${n.a.map(([l, to]) => b("dq", t(l), `data-to="${to}"`)).join("")}</div>${V.diag === "start" ? "" : b("dq", "↺", 'data-to="to:start" aria-label="Start again"')}</div>` +
+    table(["Article", "Title"], Object.keys(D.story).filter(i => i !== "INC-111").map(i => [lk("kb", D.story[i].code, `data-id="${i}"`), `<span dir="auto">${esc(t(D.story[i].title))}</span>`]));
 }
-const go = v => { view = v; sure = false; say(); draw(); $("view").focus({ preventScroll: true }); scrollTo(0, 0); };
-/* Redraw after an action and keep keyboard focus on the same control. */
-function acted(r, b) { say(r); save(); const at = b && [...b.attributes].filter(a => a.name.startsWith("data-")).map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join(""); draw(at); }
+/* ---------- chat ---------- */
+R.chat = () => {
+  const x = T(V.chat || cur); if (!x) return `<div class="chat"><div class="msgs"><p>${u("queue")}</p></div></div>`;
+  const w = E.user(s, x.caller), ul = LG.indexOf(w.lang), log = chat[x.id] || [], off = x.state === "Resolved";
+  const line = (a, me) => `<div class="m${me ? " me" : ""}"><span lang="${w.lang}">${esc(a[ul]).replace(/ ([?!:;»])/g, "\u00a0$1")}</span>${ul === li ? "" : `<small dir="auto">${esc(t(a))}</small>`}</div>`;
+  const q = [["qChanged"], ["qOnly"], ["qBadge"], ["qTest"]].map(([k]) => b("say", t(G.chat[k]), `data-q="${k}" dir="auto"${off ? " disabled" : ""}`)).join("");
+  return `<div class="chat"><div class="who"><span class="av">${esc(w.name.split(" ").map(y => y[0]).join(""))}</span><div><b>${esc(w.name)}</b><div class="sm">${esc(w.dept)} · ${x.id}</div></div></div><div class="msgs" data-s="chat${x.id}" data-end="1">${line(D.story[x.id].say)}${line(G.chat.hello, 1)}${log.map(l => line(l.k === "changed" ? G.changed[x.id] : l.k === "tell" ? D.story[x.id].tell : G.chat[l.k], l.me)).join("")}</div><div class="ask">${q}</div></div>`;
+};
+function talk(q) {
+  const x = T(V.chat || cur), l = chat[x.id] = chat[x.id] || []; l.push({ k: q, me: 1 });
+  if (q === "qChanged") l.push({ k: "changed" });
+  if (q === "qOnly") l.push({ k: x.fault === "service" ? "aAll" : "aOnly" });
+  if (q === "qBadge") { E.act(s, "identity", { id: x.id }); l.push({ k: "aBadge" }); }
+  if (q === "qTest") { const r = E.act(s, "test", { id: x.id }); l.push({ k: r.ok ? "aYes" : x.kind === "request" ? "aReqNo" : "aNo" }); if (r.ok) l.push({ k: "tell", me: 1 }); }
+}
+/* ---------- the user's laptop ---------- */
+R.lap = () => {
+  const v = V.lap, d = E.device(s, v.d), w = E.user(s, d.user);
+  const phys = `<div class="phys"><select id="ld" aria-label="Laptop">${opts(s.devices.filter(x => x.user).map(x => [x.id, `${x.id} · ${E.user(s, x.user).name}`]), v.d)}</select>${b("ds", "Change cable", 'data-op="cable"')}${b("ds", "Unplug dock 30 s", 'data-op="dock"')}${b("ds", "Look at next desk", 'data-op="neighbour"')}${b("ds", "Restart", 'data-op="restart"')}</div>`;
+  let inner;
+  if (!w) inner = `<div class="full black"><p>No user</p></div>`;
+  else if (busy) inner = `<div class="full ${busy.c}">${busy.h}</div>`;
+  else if (d.isolated) inner = `<div class="full black"><h1>Device isolated</h1><p>The security team is investigating this laptop.</p></div>`;
+  else if (d.bitlocker === "locked") inner = `<div class="full blue"><h1>BitLocker recovery</h1><p>Enter the recovery key for this drive</p><form data-form="key" class="row"><input id="rk" aria-label="Recovery key" autocomplete="off" placeholder="000000-000000-…" value="${esc(draft.rk)}">${b("paste", "Paste")}<button>Continue</button></form><p>Recovery key ID: <b>${d.keyId}</b></p><p>Why? The start-up settings changed after an update.</p></div>`;
+  else inner = `<div class="dk"><div class="li">${Object.keys(LAPS).map(k => `<button type="button" data-a="la" data-p="${k}">${ic(k, LAPS[k][1])}${LAPS[k][0]}</button>`).join("")}</div>${d.infected ? `<div class="pop" style="right:20px;top:22px">C:\\&gt; sending files… 31%</div><div class="pop" style="right:64px;top:88px">C:\\&gt; connecting 203.0.113.7</div>` : ""}${v.app ? `<div class="iw"><header><span>${LAPS[v.app][0]}</span><button type="button" data-a="la" data-p="" aria-label="Close ${LAPS[v.app][0]}">✕</button></header><div class="in">${L[v.app](d, w)}</div></div>` : ""}</div><div class="tk"><span>${E.blocker(s, d, "lan") === "noip" ? "⚠ No network" : "Network"}</span><span>${d.dock === "fault" ? "⚠ Display 2" : ""}</span><span>10:05</span></div>`;
+  return `<div class="lap">${phys}<div class="scr">${inner}</div></div>`;
+};
+const saw = (d, text) => { const x = E.openTicket(s, d.user); if (x) E.act(s, "saw", { id: x.id, text }); };
+const L = {
+  gear(d) {
+    const p = V.lap.set, noip = E.blocker(s, d, "lan") === "noip"; let c;
+    if (p === "net") c = `<h1>Network</h1><p>${noip ? pill("No internet", "r") : pill("Connected", "g")} Ethernet</p>${table(["Property", "Value"], [["IPv4 address", noip ? "169.254.18.77" : "192.0.2." + (40 + s.devices.indexOf(d))], ["Gateway", noip ? "–" : "192.0.2.1"], ["DNS server", noip ? "–" : d.dns === "manual" ? "203.0.113.99" : "192.0.2.10"]])}<label class="fld"><span>DNS setting</span><select id="dn">${opts([["auto", "Automatic (DHCP)"], ["manual", "Manual"]], d.dns)}</select></label>`;
+    if (p === "disp") c = `<h1>Display</h1><div class="mon"><div>1</div><div class="${d.dock === "fault" ? "bad" : ""}">2</div></div><label class="fld"><span>Display 1</span><select>${opts(["1920 × 1080 (Recommended)"])}</select></label><label class="fld"><span>Display 2</span><select>${opts(d.dock === "fault" ? ["1024 × 768"] : ["1920 × 1080 (Recommended)", "1600 × 900", "1024 × 768"])}</select></label>${d.dock === "fault" ? "<p>Windows could not read this display.</p>" : ""}`;
+    if (p === "upd") c = `<h1>Windows Update</h1>${d.restart ? `<p>${pill("Restart required", "y")}</p><p>BIOS and network client were updated 9 days ago.</p>${b("ds", "Restart now", 'data-op="restart"', "pri")}` : `<p>${pill("You're up to date", "g")}</p>`}`;
+    if (p === "sto") { const f = d.disk === "full"; c = `<h1>Storage</h1><p>${f ? "236.1 GB used, 1.4 GB free" : "121 GB used, 116.5 GB free"}</p><div class="meter"><i class="${f ? "r" : ""}" style="width:${f ? 99 : 51}%"></i></div>${table(["Type", "Size"], [["Apps", "64 GB"], ["Documents", "41 GB"], ["Temporary files", f ? "115 GB" : "0 GB"]])}${b("ds", "Remove temporary files", 'data-op="clean"', "pri")}`; }
+    return side([["net", "Network"], ["disp", "Display"], ["upd", "Windows Update"], ["sto", "Storage"]], p, "ls") + `<div class="pane">${c}</div>`;
+  },
+  web(d, w) {
+    const p = V.lap.page, B = { erp: ["ERP", "erp.example"], portal: ["Intranet", "intranet.example"], files: ["SharePoint", "files.example/project"], owa: ["Outlook web", "mail.example"], pub: ["Public news", "news.example"] };
+    const k = p === "owa" || p === "pub" ? "entra" : p; let r = E.blocker(s, d, k); if ((p === "owa" || p === "pub") && ["restart", "ztna"].includes(r)) r = "";
+    const er = (h, x, c) => `<div class="err"><h1>${h}</h1><p>${x}</p><p><code>${c}</code></p></div>`, x = E.openTicket(s, w.id); let c;
+    if (r === "noip") c = er("You're not connected", "Check the network cable.", "ERR_INTERNET_DISCONNECTED");
+    else if (r === "dns") c = er("This site can't be reached", `The address of ${B[p][1]} could not be found.`, "DNS_PROBE_FINISHED_NXDOMAIN");
+    else if (r === "restart" || r === "ztna") c = er("This site can't be reached", `${B[p][1]} took too long to respond.`, "ERR_CONNECTION_TIMED_OUT");
+    else if (r) c = er("Service unavailable", "The application cannot reach its database.", "HTTP 503");
+    else if (p !== "pub" && w.mfa !== "ok") c = er("Approve sign-in request", "Open your Authenticator app and enter the number 47.<br><b>We didn't hear from you.</b>", "Request timed out");
+    else if (p === "files" && x && x.fault === "access" && !w.groups.includes(x.group)) c = er("You need permission to access this site", "Ask the site owner to give you access.", "Signed in as " + esc(w.name));
+    else if (p === "erp") c = `<h1>Purchase order</h1><div class="grid"><label class="fld"><span>Supplier</span><input value="Example Pumps"></label><label class="fld"><span>Quantity</span><input value="4"></label></div><button type="button" class="pri">Send for approval</button>`;
+    else if (p === "files") c = `<h1>Project files</h1>` + table(["Name", "Changed"], [["Budget.xlsx", "Today"], ["Drawing-A.pdf", "Yesterday"], ["Planning.docx", "Monday"]]);
+    else if (p === "owa") c = inbox(); else c = `<h1>${B[p][0]}</h1><p>Welcome, ${esc(w.name)}.</p>` + table(["Today"], [["Transport planning"], ["Company news"], ["Canteen menu"]]);
+    return `<div style="flex:1;display:flex;flex-direction:column"><div class="url"><div>https://${B[p][1]}</div></div><div class="fav">${Object.keys(B).map(i => b("lb", B[i][0], `data-p="${i}"`)).join("")}</div><div class="page">${c}</div></div>`;
+  },
+  mail: d => d.outlook === "broken" ? `<div class="page" style="text-align:center"><div class="spin"></div><h1>Outlook</h1><p>Loading profile…</p><div class="box" style="max-width:380px;margin:20px auto 0"><h2>Mail setup</h2><p>Profile: Outlook (damaged)</p>${b("ds", "Add new profile", 'data-op="profile"')}</div></div>` : `<div class="page">${inbox()}</div>`,
+  team: d => `<div class="page"><div class="meet"><div><h1>Meeting</h1><p>${d.teams === "wrong device" ? "“We cannot hear you!”" : "“We hear you well.”"}</p></div></div><label class="fld"><span>Microphone</span><select id="mc">${opts([["dock", "USB dock microphone"], ["head", "Headset"], ["lap", "Laptop microphone"]], d.teams === "wrong device" ? "dock" : "head")}</select></label></div>`,
+  lock: d => { const o = loggedOut[d.id], bad = d.ztna === "stuck"; return `<div class="page"><h1>Secure access</h1>${o ? `<p>You are logged out.</p>${b("zin", "Sign in", "", "pri")}` : table(["Service", "Status"], [["Internet security", pill("ON", "g")], ["Private access", bad ? pill("Connecting…", "y") : pill("ON", "g")]]) + b("zout", "Log out")}</div>`; },
+  term: d => `<div class="term"><pre data-s="term" data-end="1">${esc(logs[d.id] || "Type help to see the commands.\n")}</pre><form data-form="cmd"><span>PS C:\\&gt;</span><input id="ci" aria-label="Command" autocomplete="off" autocapitalize="off" spellcheck="false"></form></div>`,
+  ev: d => `<div class="pane"><h1>System log</h1><pre style="white-space:pre-wrap;font:14px/1.6 Consolas,monospace;margin:12px 0 0">${esc(E.run(s, d.id, "Get-WinEvent -LogName System -MaxEvents 5").out)}</pre></div>`,
+  dm: d => `<div class="pane"><ul class="tree" style="padding:0"><li>▾ Network adapters<ul class="tree"><li>Ethernet controller</li></ul></li><li>▾ Display adapters<ul class="tree"><li>Integrated graphics</li></ul></li><li>▾ USB devices<ul class="tree"><li>${b("dm", "USB dock (usbdock.sys)", V.lap.dm ? 'aria-current="true"' : "")}</li></ul></li></ul>${V.lap.dm ? `<div class="box"><h2>USB dock: Driver</h2><p>Version ${d.driver === "bad" ? "4.2, installed 2 days ago" : "4.1, installed last year"}</p>${b("ds", "Roll Back Driver", 'data-op="rollback"')}</div>` : ""}</div>`,
+};
+const inbox = () => `<h1>Inbox</h1>` + table(["From", "Subject"], [["Example Pumps", "Price offer"], ["HR team", "Holiday planning"], ["IT support", "Your ticket"]]);
+/* ---------- Entra ID ---------- */
+R.entra = () => {
+  const v = V.entra; let p; const o = (op, l, x = "") => b("en", l, `data-op="${op}" ${x}`);
+  if (v.p === "users" && v.id) {
+    const w = E.user(s, v.id), G2 = ["GRP-Project-Files", "GRP-Procurement", "GRP-Finance", "GRP-CRM", "GRP-Managers"];
+    const tabs = { auth: `<h2>Authentication methods</h2>${table(["Method", "State"], [["Password", w.pwReset ? "Reset today" : "Active"], ["Microsoft Authenticator", pill(w.mfa, w.mfa === "ok" ? "g" : "r")]])}<div class="row">${o("tap", "Add Temporary Access Pass")}</div>`,
+      grp: `<h2>Groups</h2>${table(["Group", ""], w.groups.map(g => [esc(g), o("removeGroup", "Remove", `data-g="${esc(g)}"`)]))}<div class="row"><select id="gr" aria-label="Group">${opts(G2, v.g)}</select>${o("addGroup", "Add membership")}</div>`,
+      lic: `<h2>Licence and mailbox</h2>${table(["Item", "Value"], [["Microsoft 365 licence", yn(w.licence)], ["Mailbox access", uname(w.mailboxTo) || "Owner only"]])}<div class="row">${o("licence", w.licence ? "Remove licence" : "Assign licence")}${o("mailbox", "Give mailbox to manager")}</div>` };
+    p = `<div class="crumb">${b("usr", "‹ All users", 'data-id=""')}</div><h1>${esc(w.name)}</h1><p>${pill(w.account === "none" ? "No account yet" : w.account, w.account === "enabled" ? "g" : "r")} ${esc(w.dept)}</p><div class="cmd">${w.account === "none" ? o("create", "Create account") : o(w.account === "enabled" ? "disable" : "enable", w.account === "enabled" ? "Disable account" : "Enable account") + o("resetPassword", "Reset password") + o("revoke", w.revoked ? "Sessions revoked ✓" : "Revoke sessions") + o("delete", "Delete")}</div><div class="row">${[["auth", "Authentication methods"], ["grp", "Groups"], ["lic", "Licences"]].map(([k, l]) => b("et", l, `data-p="${k}"${v.tab === k ? ' aria-pressed="true"' : ""}`, v.tab === k ? "pri" : "")).join("")}</div>${tabs[v.tab]}`;
+  } else if (v.p === "users") p = `<h1>Users</h1>` + table(["Name", "Department", "Account", "MFA"], s.users.map(w => [lk("usr", w.name, `data-id="${w.id}"`), esc(w.dept), pill(w.account, w.account === "enabled" ? "g" : "r"), esc(w.mfa)]));
+  else if (v.d) { const d = E.device(s, v.d); p = `<div class="crumb">${b("ed", "‹ All devices", 'data-id=""')}</div><h1>${d.id}</h1><p>${esc(d.model)} · ${uname(d.user) || "no user"} · In Entra: ${yn(d.entra)}</p><div class="cmd">${d.entra ? b("as", "Delete device", `data-op="entraDelete" data-id="${d.id}"`) : ""}</div><h2>BitLocker keys</h2>${table(["Key ID", "Recovery key", ""], (d.keys || []).map(k => [k, shown[k] ? `<code>${G.keys[k]}</code>` : "••••••", shown[k] ? b("copy", "Copy", `data-key="${k}"`) : b("showKey", "Show recovery key", `data-key="${k}" data-id="${d.user}"`)]))}`; }
+  else p = `<h1>Devices</h1>` + table(["Device", "User", "In Entra"], s.devices.map(d => [lk("ed", d.id, `data-id="${d.id}"`), uname(d.user), yn(d.entra)]));
+  return side([["users", "Users"], ["dev", "Devices"]], v.p, "ep") + `<div class="pane" data-s="en${v.p}${v.id}">${p}</div>`;
+};
+/* ---------- Intune ---------- */
+R.intune = () => {
+  const v = V.intune; let p; const d = v.id && E.device(s, v.id);
+  if (v.p === "ap") p = `<h1>Autopilot devices</h1>` + table(["Device", "Model", "Registered", "Deletion", ""], s.devices.map(x => [x.id, esc(x.model), yn(x.autopilot), x.apRequested ? pill(x.autopilot ? "Requested" : "Removed", x.autopilot ? "y" : "g") : "–", b("as", "Request deletion", `data-op="apRequest" data-id="${x.id}"`)]));
+  else if (d) p = `<div class="crumb">${b("id", "‹ All devices", 'data-id=""')}</div><h1>${d.id}</h1><div class="cmd">${b("as", "Sync", `data-op="sync" data-id="${d.id}"`)}${d.intune ? b("as", "Delete", `data-op="intuneDelete" data-id="${d.id}"`) : ""}</div>${table(["Hardware and status", ""], [["Managed", yn(d.intune)], ["User", uname(d.user) || "–"], ["Free storage", d.disk === "full" ? pill("1.4 GB", "r") : "116 GB"], ["Restart needed", yn(d.restart, 1)], ["Last start", esc(d.lastBoot)]])}`;
+  else p = `<h1>All devices</h1>` + table(["Device", "User", "Managed", "Compliance"], s.devices.map(x => [lk("id", x.id, `data-id="${x.id}"`), uname(x.user), yn(x.intune), x.intune ? (x.restart || x.disk === "full" ? pill("Attention", "y") : pill("Compliant", "g")) : "–"]));
+  return side([["dev", "All devices"], ["ap", "Autopilot"]], v.p, "ip") + `<div class="pane" data-s="in${v.p}${v.id}">${p}</div>`;
+};
+/* ---------- inventory sheet, workbench ---------- */
+R.sheet = () => `<div class="xl" data-s="xl"><table><thead><tr><th></th>${"ABCDE".split("").map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody><tr class="hd"><td>1</td><td>Device</td><td>Model</td><td>User</td><td>Stock status</td><td>Wiped</td></tr>${s.devices.map((d, i) => `<tr><td>${i + 2}</td><td>${d.id}</td><td>${esc(d.model)}</td><td>${uname(d.user)}</td><td><select data-as="stock" data-id="${d.id}" aria-label="Stock status ${d.id}">${opts(["Issued", "In stock", "To recycle"], d.stock)}</select></td><td>${d.wiped ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table></div>`;
+R.bench = () => {
+  const v = V.bench, d = E.device(s, v.d), free = s.devices.filter(x => !x.user); let p;
+  if (v.p === "sys") p = `<h1>System information</h1><label class="fld"><span style="color:#cfdcf0">On the bench</span><select id="bd">${opts(free.map(x => x.id), v.d)}</select></label><p>Model: ${esc(d.model)}</p><p>Drive: 256 GB, ${d.wiped ? "empty" : "contains data"}</p>`;
+  if (v.p === "wipe") p = `<h1>Data Wipe</h1>${busy ? `<p>${busy.h}</p>` : d.wiped ? `<p>Wipe finished. Certificate saved.</p>` : `<p>This erases ${d.id} for ever. Type the device name to confirm.</p><form data-form="wipe" class="row"><input id="wn" aria-label="Device name" autocomplete="off"><button>Start Data Wipe</button></form>`}`;
+  if (v.p === "chk") p = `<h1>Final check</h1>${[["CMDB: Quarantine", ["Quarantine", "Retired"].includes(d.cmdb)], ["Inventory: To recycle", d.stock === "To recycle"], ["Not in Autopilot", !d.autopilot], ["Not in Intune", !d.intune], ["Not in Entra ID", !d.entra], ["Drive wiped", d.wiped]].map(([l, k]) => `<p>${k ? pill("OK", "g") : pill("Missing", "r")} ${l}</p>`).join("")}${d.verified ? `<p><b>Retired. Ready for recycling.</b></p>` : b("as", "Confirm final check", `data-op="verify" data-id="${d.id}"`)}`;
+  return `<div class="bios">${side([["sys", "System"], ["wipe", "Data Wipe"], ["chk", "Final check"]], v.p, "bp")}<div class="pane">${p}</div></div>`;
+};
+/* ---------- company map ---------- */
+R.map = () => {
+  const deps = i => [i, ...E.service(s, i).needs.flatMap(deps)], sel = V.map, P = s.processes, A = s.services.filter(x => x.layer === 2), N = s.services.filter(x => x.layer === 3), pos = {}, H = 480;
+  P.forEach((p, i) => pos[p[0]] = [10, 34 + i * 55, 250]); A.forEach((x, i) => pos[x.id] = [350, 50 + i * 88, 170]); N.forEach((x, i) => pos[x.id] = [610, 50 + i * 88, 180]);
+  const up = i => { const p = P.find(x => x[0] === i); return p ? p[2].every(y => E.isUp(s, y)) : E.isUp(s, i); };
+  const edges = [...P.flatMap(p => p[2].map(x => [p[0], x])), ...s.services.flatMap(x => x.needs.map(y => [x.id, y]))];
+  let on = null; if (sel) { on = new Set([sel]); const grow = (f, to) => { let n; do { n = on.size; edges.forEach(e => { if (f.has(e[to ? 1 : 0])) { f.add(e[to ? 0 : 1]); on.add(e[to ? 0 : 1]); } }); } while (on.size > n); }; grow(new Set([sel]), 0); grow(new Set([sel]), 1); }
+  const E2 = edges.map(([a, c]) => { const [x, y, w] = pos[a], [X, Y] = pos[c], same = x === X, k = (up(a) || up(c) ? "" : "dn ") + (on ? (on.has(a) && on.has(c) ? "on" : "off") : ""); return `<path class="${k}" d="${same ? `M${x + w} ${y + 21}C${x + w + 40} ${y + 21} ${x + w + 40} ${Y + 21} ${x + w} ${Y + 21}` : `M${x + w} ${y + 21}C${x + w + 45} ${y + 21} ${X - 45} ${Y + 21} ${X} ${Y + 21}`}"/>`; }).join("");
+  const node = (i, l, sub) => { const [x, y, w] = pos[i]; return `<g class="g ${up(i) ? "" : "dn"} ${on ? (on.has(i) ? "on" : "off") : ""}" data-node="${i}" tabindex="0" role="button" aria-label="${esc(l)}${up(i) ? "" : ", stopped"}"><rect x="${x}" y="${y}" width="${w}" height="42" rx="7"/><text x="${x + 12}" y="${y + (sub ? 18 : 26)}">${esc(l)}</text>${sub ? `<text class="s" x="${x + 12}" y="${y + 34}">${esc(sub)}</text>` : ""}</g>`; };
+  return `<div class="mapw" data-s="map"><svg viewBox="0 0 850 ${H + 10}" role="group" aria-label="Company map"><text x="10" y="20">Departments</text><text x="350" y="20">Applications</text><text x="610" y="20">Infrastructure</text>${E2}${P.map(p => node(p[0], p[0], p[1][li === 3 ? 0 : li])).join("")}${A.concat(N).map(x => node(x.id, x.name)).join("")}</svg><p class="sm" dir="auto">${u("mapN")}</p></div>`;
+};
+R.data = () => {
+  const n = x => x == null ? "–" : Number(x).toLocaleString("en"), mx = Math.max(1, ...rep.families.map(f => +f.tickets || 0));
+  return `<div class="pane" data-s="data"><h1>${own ? "Your report" : "Sample report"}: ${n(rep.total)} tickets</h1><p dir="auto">${u("insP")}</p><input type="file" id="rf" accept=".json" aria-label="report.json">${table(["Problem family", "", "Tickets", "Share %", "Median hours", "Not reassigned %"], rep.families.map(f => [esc(f.name), `<span class="br" style="width:${Math.round(130 * f.tickets / mx)}px"></span>`, n(f.tickets), n(f.share), n(f.median_hours), n(f.no_reassign_pct)]))}<h2>Candidates for problem management</h2>${table(["Service", "Problem family", "Tickets"], (rep.problem_candidates || []).map(f => [esc(f.service), esc(f.family), n(f.tickets)]))}</div>`;
+};
+/* ---------- guide panel ---------- */
+const at = {
+  tk: (p, sel) => x => { V.desk = { ...V.desk, p: "inc", id: x.id, d: null }; return ["desk", sel]; },
+  chat: q => x => { V.chat = x.id; return ["chat", `[data-q=${q}]`]; },
+  lap: (app, sel, sub) => x => { V.lap.d = devOf(x).id; V.lap.app = app; Object.assign(V.lap, sub); return ["lap", sel]; },
+  en: (tab, sel) => x => { V.entra = { p: "users", id: subj(x).id, tab, g: x.group }; return ["entra", sel]; },
+  ed: sel => x => { V.entra = { p: "dev", id: null, d: devOf(x).id }; return ["entra", sel]; },
+  ci: sel => (x) => { V.desk = { ...V.desk, p: "ci", id: null, d: x.id === "REQ-203" ? "LAP-20" : x.id === "REQ-202" ? "LAP-10" : x.device }; return ["desk", sel]; },
+};
+const op = o => `[data-a=ds][data-op=${o}]`, eo = o => `[data-a=en][data-op=${o}]`;
+function stepsOf(x) {
+  const d = devOf(x), w = subj(x), K = (k, ok, go) => ({ k, ok: !!ok, go }), noted = x.notes.some(n => n.by === "You");
+  const note = K("note", noted, at.tk(0, "#nt")), chg = s.changes.find(c => c.ticket === x.id), page = V.desk;
+  const go = (p, sel) => () => { V.desk = { ...V.desk, p, id: null, d: null }; return ["desk", sel]; };
+  const mid = {
+    port: () => [K("net", has(x, /ipconfig|Settings: network/), at.lap("gear", '[data-a=ls][data-p=net]', { set: "net" })), K("cable", x.evidence.includes("cable changed"), at.lap(null, op("cable"))), note, K("toNet", d.port === "on", at.tk(0, "[data-a=assign]"))],
+    dns: () => [K("net", has(x, /ipconfig|Settings: network/), at.lap("gear", '[data-a=ls][data-p=net]', { set: "net" })), K("dns", d.dns !== "manual", at.lap("gear", "#dn", { set: "net" }))],
+    restart: () => [K("erp", has(x, /ERP|erp/), at.lap("web", '[data-a=lb][data-p=erp]')), K("restart", !d.restart, at.lap("gear", ".iw " + op("restart"), { set: "upd" }))],
+    ztna: () => [K("intra", has(x, /Intranet|intranet/), at.lap("web", '[data-a=lb][data-p=portal]')), K("ztna", d.ztna !== "stuck", at.lap("lock", "[data-a=zout],[data-a=zin]"))],
+    mfa: () => [K("badge", x.identity, at.chat("qBadge")), K("tap", w.mfa === "ok", at.en("auth", eo("tap")))],
+    access: () => [K("sp", has(x, /SharePoint/), at.lap("web", '[data-a=lb][data-p=files]')), K("owner", x.approved, at.tk(0, "[data-a=askOwner]")), K("group", w.groups.includes(x.group), at.en("grp", eo("addGroup")))],
+    dock: () => [K("disp", has(x, /display/), at.lap("gear", '[data-a=ls][data-p=disp]', { set: "disp" })), K("dock", d.dock === "ok", at.lap("gear", op("dock"), { set: "disp" }))],
+    phish: () => [note, K("toSoc", x.soc, at.tk(0, "[data-a=assign]")), K("badge", x.identity, at.chat("qBadge")), K("revoke", w.revoked, at.en("auth", eo("revoke"))), K("pw", w.pwReset, at.en("auth", eo("resetPassword")))],
+    service: () => [K("map", seenMap, () => ["map", "[data-node=erpdb]"]), K("major", x.major, at.tk(0, "[data-a=major]")), K("erp", has(x, /ERP|erp/), at.lap("web", '[data-a=lb][data-p=erp]')), note, K("toApp", chg, at.tk(0, "[data-a=assign]")), K("appr", chg && chg.state !== "To approve", go("chg", "[data-op=approve]")), K("impl", chg && chg.state === "Done", go("chg", "[data-op=implement]")), K("prob", s.problems.some(p => p.ticket === x.id), at.tk(0, "[data-a=problem]"))],
+    bitlocker: () => [K("keyid", has(x, /key ID/), at.lap(null, "#rk")), K("badge", x.identity, at.chat("qBadge")), K("key", d.bitlocker !== "locked", y => clip === G.keys[d.keyId] ? at.lap(null, "[data-a=paste]")(y) : at.ed(`[data-key="${d.keyId}"]`)(y))],
+    driver: () => [K("events", has(x, /^Get-WinEvent/i), at.lap(null, '[data-a=la][data-p=ev]')), K("roll", d.driver !== "bad", at.lap("dm", op("rollback") + ",[data-a=dm]"))],
+    disk: () => [K("disk", has(x, /storage|psdrive/i), at.lap("gear", '[data-a=ls][data-p=sto]', { set: "sto" })), K("clean", d.disk !== "full", at.lap("gear", op("clean"), { set: "sto" }))],
+    outlook: () => [K("owa", has(x, /Outlook on the web/), at.lap("web", '[data-a=lb][data-p=owa]')), K("prof", d.outlook !== "broken", at.lap("mail", op("profile")))],
+    teams: () => [K("mic", d.teams !== "wrong device", at.lap("team", "#mc"))],
+  }[x.fault];
+  const Z = k => E.TASKS[k](s, x);
+  const req = { "REQ-201": () => [K("quarantine", Z("quarantine"), at.ci("[data-as=cmdb]")), K("sheet", Z("inventory"), () => ["sheet", "[data-as=stock][data-id=LAP-21]"]), K("apreq", Z("autopilot"), () => { V.intune = { p: "ap" }; return ["intune", "[data-op=apRequest][data-id=LAP-21]"]; }), K("indel", !d.intune, () => { V.intune = { p: "dev", id: "LAP-21" }; return ["intune", "[data-op=intuneDelete]"]; }), K("endel", !d.entra, at.ed("[data-op=entraDelete]")), K("wipe", d.wiped, () => { V.bench = { d: "LAP-21", p: "wipe" }; return ["bench", "#wn"]; }), K("verify", d.verified, () => { V.bench = { d: "LAP-21", p: "chk" }; return ["bench", "[data-op=verify]"]; })],
+    "REQ-202": () => [K("disable", Z("disable"), at.en("lic", eo("disable"))), K("revoke", Z("revoke"), at.en("lic", eo("revoke"))), K("mailbox", Z("mailbox"), at.en("lic", eo("mailbox"))), K("rights", Z("rights"), y => at.en(w.groups.length ? "grp" : "lic", w.groups.length ? eo("removeGroup") : eo("licence"))(y)), K("collect", Z("collect"), at.ci("[data-op=collect]"))],
+    "REQ-203": () => [K("account", Z("account"), at.en("lic", eo("create"))), K("licence", Z("licence"), at.en("lic", eo("licence"))), K("owner", x.approved, at.tk(0, "[data-a=askOwner]")), K("group", Z("group"), at.en("grp", eo("addGroup"))), K("give", Z("laptop"), y => at.ci(V.gu === y.subject ? "[data-a=give]" : "#gu")(y)), K("badge", x.identity, at.chat("qBadge")), K("tap", w.mfa === "ok", at.en("auth", eo("tap")))] }[x.id];
+  const m = (mid || req)();
+  return [K("talk", (chat[x.id] || []).length, at.chat("qChanged")), K("prio", E.priority(x) === x.expected, at.tk(0, "[data-tf=impact]")), ...m, K("test", x.tested, at.chat("qTest")), ...(m.includes(note) ? [] : [note]), K("resolve", x.state === "Resolved", at.tk(0, code[x.id] ? "[data-k=resolve]" : "#rc"))];
+}
+function coach() {
+  const x = C(); let h;
+  if (!x) {
+    const l = s.tickets.filter(main), done = l.filter(y => y.state === "Resolved");
+    h = `<h1>${u("queue")}</h1><p>${done.length} / ${l.length} ${u("solved")}</p><div class="q">${l.map(y => `<button type="button" data-a="go" data-id="${y.id}"><span>${esc(t(D.story[y.id].title))}</span>${y.state === "Resolved" ? `<span class="ok">✓ ${y.score}</span>` : `<small>${"●".repeat(D.story[y.id].level)}</small>`}<small>${uname(y.caller)} · ${y.id}</small></button>`).join("")}${T("INC-110") ? "" : b("outage", u("outage"))}</div>${b("reset", sure ? u("sure") : u("reset"))}<p class="sm">${u("sim")}</p>`;
+  } else {
+    const m = D.story[x.id], st = stepsOf(x), c = st.find(k => !k.ok), done = x.state === "Resolved";
+    h = `<div class="row">${b("list", (li === 3 ? "→ " : "← ") + u("back"))}</div><div><h1>${esc(t(m.title))}</h1><p class="sm">${uname(x.caller)} · ${x.id}</p></div>` + (done
+      ? `<div class="do"><span class="big">${x.score}</span> ${u("points")}<p>${x.mistakes.length || !x.priorityOk ? "" : u("clean")}</p>${b("next", u("nextT"))}</div>${x.priorityOk ? "" : `<p>${u("wrongP")}: P${x.expected}</p>`}${x.mistakes.length ? `<ul>${x.mistakes.map(y => `<li>${esc(t(y))}</li>`).join("")}</ul>` : ""}`
+      : guided && c ? `<div class="do"><span class="sm">${u("now")}</span><p>${esc(t(G.step[c.k]))}</p>${b("show", u("show"))}</div>${c.k === "prio" ? `<p class="sm">${u("prioP")}</p>` : ""}` : `<p>${u("aloneP")}</p>`) +
+      (guided || done ? `<ul class="steps">${st.map(k => `<li class="${k.ok ? "ok" : k === c ? "cur" : ""}"><span>${k.ok ? "✓" : k === c ? "●" : "○"}</span><span>${esc(t(G.step[k.k]))}</span></li>`).join("")}</ul>` : "") +
+      `<div class="why"><h3>${u("effect")}</h3><p>${esc(t(m.effect))}</p></div>` + (done ? "" : `<div class="seg">${[["1", "help"], ["", "alone"]].map(([v, k]) => `<button type="button" data-a="mode" data-v="${v}" aria-pressed="${guided === !!v}">${u(k)}</button>`).join("")}</div>`);
+  }
+  $("coach").innerHTML = h; $("coach").dir = li === 3 ? "rtl" : "ltr"; $("coach").lang = LG[li];
+}
+/* ---------- drawing ---------- */
+function key(e) { if (!e || !e.closest) return null; if (e.id) return "#" + e.id; const a = [...e.attributes].filter(x => x.name.startsWith("data-")); return a.length ? a.map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join("") : null; }
+function draw() {
+  const f = document.activeElement, fk = key(f), fw = f?.closest?.("[data-w]")?.dataset.w, sc = {}; let pos = null; try { pos = f.selectionStart; } catch (e) {}
+  document.querySelectorAll("[data-s]").forEach(e => sc[e.dataset.s] = [e.scrollTop, e.scrollLeft, e.childNodes.length]); const cs = $("coach").scrollTop;
+  const tw = topW();
+  wins.forEach(w => { w.el.classList.toggle("top", w === tw); w.el.querySelector(".body").innerHTML = R[w.k](); });
+  coach(); $("coach").scrollTop = cs;
+  document.querySelectorAll("[data-s]").forEach(e => { const o = sc[e.dataset.s]; if (e.dataset.end && (!o || o[2] !== e.childNodes.length || e.tagName === "PRE")) e.scrollTop = e.scrollHeight; else if (o) { e.scrollTop = o[0]; e.scrollLeft = o[1]; } });
+  let ics = $("desktop").querySelector(".icons"); if (!ics) { ics = document.createElement("div"); ics.className = "icons"; $("desktop").prepend(ics); ics.innerHTML = Object.keys(APPS).map(k => `<button type="button" data-app="${k}">${ic(k, APPS[k][1])}${APPS[k][0]}</button>`).join(""); }
+  const bs = $("bar").scrollLeft;
+  $("bar").innerHTML = `<div class="apps">${Object.keys(APPS).map(k => { const w = wins.find(x => x.k === k); return `<button type="button" class="app${w ? " open" : ""}${w && w === tw ? " top" : ""}" data-app="${k}" title="${APPS[k][0]}" aria-label="${APPS[k][0]}">${ic(k, APPS[k][1])}</button>`; }).join("")}</div><div class="lang row">${["EN", "FR", "NL", "ع"].map((x, i) => `<button type="button" data-l="${i}" aria-pressed="${i === li}" aria-label="${["English", "Français", "Nederlands", "العربية"][i]}">${x}</button>`).join("")}</div><time>10:05</time>`; $("bar").scrollLeft = bs;
+  if (fk) { const e = (fw && document.querySelector(`[data-w=${fw}] ${fk}`)) || document.querySelector(fk); if (e && e !== document.activeElement) { e.focus({ preventScroll: true }); if (pos != null) try { e.setSelectionRange(pos, pos); } catch (x) {} } }
+}
+function res(r) { if (r) toast(t(r.msg), !r.ok); save(); draw(); }
+function wait(c, h, ms, fn) { busy = { c, h }; draw(); setTimeout(() => { busy = null; fn(); save(); draw(); }, ms); }
+function showMe() {
+  const x = C(), c = stepsOf(x).find(k => !k.ok); if (!c) return;
+  const [app, sel] = c.go(x); open(app); draw();
+  if (app === "lap") visit();
+  const e = document.querySelector(`[data-w=${app}] ${sel.split(",")[0]}`) || document.querySelector(sel);
+  if (e) { e.scrollIntoView({ block: "nearest", inline: "nearest" }); e.classList.add("pulse"); e.focus({ preventScroll: true }); setTimeout(() => e.classList.remove("pulse"), 3500); }
+}
+/* What you look at on the laptop is saved as a test result. */
+function visit() {
+  const v = V.lap, d = E.device(s, v.d); if (!d.user || busy) return;
+  if (d.driver === "bad" && !crashed[d.id]) { crashed[d.id] = 1; return wait("blue", `<p style="font-size:64px;line-height:1">:(</p><h1>Your device ran into a problem and needs to restart.</h1><p>Stop code: DRIVER_IRQL_NOT_LESS_OR_EQUAL</p><p>What failed: usbdock.sys</p>`, 2600, () => {}); }
+  if (d.bitlocker === "locked") saw(d, "BitLocker screen, key ID " + d.keyId);
+  else if (v.app === "gear" && v.set === "net") saw(d, "Settings: network, address " + (E.blocker(s, d, "lan") === "noip" ? "169.254.18.77" : "valid, DNS " + (d.dns === "manual" ? "set by hand" : "automatic")));
+  else if (v.app === "gear" && v.set === "disp") saw(d, "Settings: display 2 at " + (d.dock === "fault" ? "1024 x 768" : "1920 x 1080"));
+  else if (v.app === "gear" && v.set === "sto") saw(d, "Settings: storage, " + (d.disk === "full" ? "1.4 GB free" : "116.5 GB free"));
+  else if (v.app === "web" && v.page === "owa") { if (!E.blocker(s, d, "entra")) E.act(s, "desk", { device: d.id, op: "webmail" }); }
+  else if (v.app === "web" && v.page !== "pub") saw(d, { erp: "ERP", portal: "Intranet", files: "SharePoint" }[v.page] + " in browser: " + (E.blocker(s, d, v.page) ? "does not open" : "page opens"));
+  save(); draw();
+}
+function start(id) { cur = id; V.chat = id; V.desk = { ...V.desk, p: "inc", id, d: null }; const d = devOf(T(id)); if (d && d.user) V.lap = { d: d.id, app: null, set: "net", page: "erp", dm: "" }; open("desk"); open("chat"); save(); draw(); if (small()) $("coach").scrollTop = 0; }
+
+const A = {
+  go: x => start(x.id), list: () => { cur = null; save(); draw(); }, show: showMe, mode: x => { guided = !!x.v; save(); draw(); },
+  next: () => { const n = s.tickets.find(y => main(y) && y.state !== "Resolved"); if (n) start(n.id); else { cur = null; draw(); } },
+  outage: () => { D.outage(s); seenMap = false; start("INC-110"); },
+  reset: () => { if (!sure) { sure = true; return draw(); } sure = false; s = E.clone(D.seed); chat = {}; draft = {}; code = {}; logs = {}; shown = {}; crashed = {}; loggedOut = {}; clip = ""; cur = null; seenMap = false; wins.forEach(w => w.el.remove()); wins = []; V.desk = { p: "inc", id: null, f: "", st: "" }; V.chat = null; save(); draw(); },
+  dp: x => { V.desk = { ...V.desk, p: x.p, id: null, d: null, kb: null }; V.diag = "start"; draw(); },
+  tk: x => { V.desk = { ...V.desk, id: x.id || null, p: x.id ? (T(x.id).kind === "incident" ? "inc" : "req") : V.desk.p }; if (x.id && main(T(x.id))) { cur = x.id; V.chat = x.id; save(); } open("desk"); draw(); },
+  ci: x => { V.desk = { ...V.desk, p: "ci", id: null, d: x.id || null }; open("desk"); draw(); }, usr: x => { V.entra = { ...V.entra, p: "users", id: x.id || null }; open("entra"); draw(); },
+  kb: x => { V.desk.kb = x.id || null; draw(); }, dq: x => { const [k, i] = x.to.split(":"); if (k === "to") V.diag = i; else { V.desk.kb = i; V.diag = "start"; } draw(); },
+  chg: x => res(E.act(s, "change", { id: x.id, step: x.op })),
+  say: x => { talk(x.q); save(); draw(); },
+  la: x => { V.lap.app = x.p || null; const d = E.device(s, V.lap.d); if (x.p && d.disk === "full") return wait("black", '<div class="spin"></div><p>Please wait…</p>', 1500, visit); draw(); if (x.p) visit(); },
+  ls: x => { V.lap.set = x.p; draw(); visit(); }, lb: x => { V.lap.page = x.p; draw(); visit(); }, dm: () => { V.lap.dm = V.lap.dm ? "" : "dock"; draw(); },
+  ds: x => { const d = E.device(s, V.lap.d), run = () => { const r = E.act(s, "desk", { device: d.id, op: x.op }); toast(t(r.msg), !r.ok); }; if (busy || !d.user) return;
+    if (x.op === "restart" && d.bitlocker !== "locked" && !d.isolated) { V.lap.app = null; return wait("black", '<div class="spin"></div><p>Restarting…</p>', 1500, run); }
+    if (x.op === "clean" || x.op === "dock") return wait("black", `<div class="spin"></div><p>${x.op === "dock" ? "No signal. Dock is off (30 s)…" : "Cleaning…"}</p>`, 1400, run); run(); save(); draw(); },
+  zout: () => { loggedOut[V.lap.d] = 1; draw(); }, zin: () => { delete loggedOut[V.lap.d]; res(E.act(s, "desk", { device: V.lap.d, op: "relogin" })); },
+  paste: () => { if (!clip) return toast(u("nokey"), 1); draft.rk = clip; draw(); },
+  ep: x => { V.entra = { p: x.p, id: null, tab: "auth" }; draw(); }, et: x => { V.entra.tab = x.p; draw(); }, ed: x => { V.entra = { p: "dev", id: null, d: x.id || null, tab: "auth" }; draw(); },
+  en: x => res(E.act(s, "entra", { user: V.entra.id, op: x.op, group: x.g || $("gr")?.value })),
+  showKey: x => { if (!x.id) return; const r = E.act(s, "entra", { user: x.id, op: "showKey" }); if (r.ok) { shown[x.key] = 1; save(); draw(); } else res(r); },
+  copy: x => { clip = G.keys[x.key]; toast(u("copied")); try { navigator.clipboard.writeText(clip).catch(() => {}); } catch (e) {} },
+  ip: x => { V.intune = { p: x.p, id: null }; draw(); }, id: x => { V.intune = { p: "dev", id: x.id || null }; draw(); }, bp: x => { V.bench.p = x.p; draw(); },
+  as: x => { const o = V.lap.d; const r = E.act(s, "asset", { device: x.id, op: x.op }); if (x.op === "collect" && r.ok && o === x.id) V.lap.d = "LAP-05"; res(r); }, give: x => $("gu").value && res(E.act(s, "asset", { device: x.id, op: "give", value: $("gu").value })),
+  note: () => { const r = E.act(s, "note", { id: V.desk.id, text: $("nt").value }); if (r.ok) delete draft[V.desk.id]; res(r); },
+  assign: () => res(E.act(s, "assign", { id: V.desk.id, team: $("tm").value })), resolve: () => res(E.act(s, "resolve", { id: V.desk.id, code: $("rc").value })),
+  major: () => res(E.act(s, "major", { id: V.desk.id })), problem: () => res(E.act(s, "problem", { id: V.desk.id })), askOwner: () => res(E.act(s, "askOwner", { id: V.desk.id })),
+};
 document.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return; const x = b.dataset, a = x.a;
-  if (x.l) { li = +x.l; save(); say(); return draw(`[data-l="${li}"]`); }
-  if (x.nav) { tid = null; return go(x.nav); }
-  if (!a) return;
-  if (a !== "reset") sure = false;
-  if (a === "ticket") { tid = x.id; return go("tickets"); }
-  if (a === "goto") { if (x.d) dev = x.d; if (x.u) sel = x.u; return go(x.v); }
-  if (a === "outage") { D.outage(s); save(); tid = "INC-110"; return go("tickets"); }
-  if (a === "reset") { if (!sure) { sure = true; return draw('[data-a="reset"]'); } s = E.clone(D.seed); steps = {}; logs = {}; draft = {}; tid = null; save(); return go("home"); }
-  if (a === "q") { q = x.id; return go("diag"); }
-  if (a === "sel") { sel = x.id; return draw(`[data-a="sel"][data-id="${x.id}"]`); }
-  if (a === "step") { steps[tid] = (steps[tid] || 0) + 1; save(); return draw('[data-a="step"]'); }
-  if (a === "asset") return acted(E.act(s, "asset", { device: x.id, op: x.op }), b);
-  if (a === "give") return acted(E.act(s, "asset", { device: x.id, op: "give", value: $("g-" + x.id).value }), b);
-  if (a === "entra") return acted(E.act(s, "entra", { user: sel, op: x.op, group: x.g || $("gr").value }), b);
-  if (a === "desk") return acted(E.act(s, "desk", { device: dev, op: x.op }), b);
-  if (a === "change") return acted(E.act(s, "change", { id: x.id, step: x.step }), b);
-  const args = { id: tid };
-  if (a === "note") args.text = $("nt").value;
-  if (a === "assign") args.team = $("tm").value;
-  if (a === "resolve") args.code = $("rc").value;
-  const r = E.act(s, a, args); if (a === "note" && r.ok) delete draft[tid];
-  acted(r, b);
+  const n = e.target.closest("[data-node]"); if (n) return pickNode(n.dataset.node);
+  const x = e.target.closest("button"); if (!x) return; const d = x.dataset;
+  if (d.wa) { const w = wins.find(y => y.el.contains(x)); if (d.wa === "close") { w.el.remove(); wins = wins.filter(y => y !== w); } else w.el.classList.toggle(d.wa); return draw(); }
+  if (d.app) { const w = wins.find(y => y.k === d.app); if (w && w === topW() && x.closest("#bar") && !small()) w.el.classList.add("min"); else open(d.app); if (d.app === "map") { seenMap = true; save(); } return draw(); }
+  if (d.l) { li = +d.l; save(); return draw(); }
+  if (d.a) { if (d.a !== "reset") sure = false; A[d.a](d); }
 });
-document.addEventListener("input", e => {
-  const x = e.target; if (x.id === "nt") draft[tid] = x.value; if (x.id === "rc") draft[tid + "c"] = x.value;
-  if (x.dataset.f) { filt[x.dataset.f] = x.value; $("list").innerHTML = ticketList(); }
-});
+function pickNode(i) { V.map = V.map === i ? null : i; seenMap = true; save(); draw(); }
+document.addEventListener("keydown", e => { const n = e.target.closest?.("[data-node]"); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pickNode(n.dataset.node); } });
+document.addEventListener("input", e => { const x = e.target; if (x.id === "nt") draft[V.desk.id] = x.value; if (x.id === "rk") draft.rk = x.value; if (x.id === "df") { V.desk.f = x.value; draw(); } });
 document.addEventListener("change", e => {
-  const x = e.target, d = x.dataset;
-  if (x.id === "dv") { dev = x.value; say(); draw("#dv"); }
-  else if (x.id === "eu") { sel = x.value; say(); draw("#eu"); }
-  else if (d.as) acted(E.act(s, "asset", { device: d.id, op: d.as, value: x.value }), x);
-  else if (d.tf) acted(E.act(s, "setField", { id: tid, field: d.tf, value: x.value }), x);
-  else if (x.id === "rf" && x.files[0]) x.files[0].text().then(y => { const r = JSON.parse(y); if (!Array.isArray(r.families) || !(r.total >= 0)) throw 0; rep = r; own = true; say(); draw("#rf"); }).catch(() => say({ ok: false, msg: T.badfile }));
+  const x = e.target, d = x.dataset, lap = V.lap.d;
+  if (x.id === "ds") { V.desk.st = x.value; draw(); }
+  else if (x.id === "rc") { code[V.desk.id] = x.value; draw(); }
+  else if (x.id === "gr") V.entra.g = x.value;
+  else if (x.id === "gu") V.gu = x.value;
+  else if (x.id === "ld") { V.lap = { d: x.value, app: null, set: "net", page: "erp", dm: "" }; draw(); visit(); }
+  else if (x.id === "bd") { V.bench.d = x.value; draw(); }
+  else if (x.id === "dn") { if (x.value === "auto") { E.run(s, lap, "Set-DnsClientServerAddress -InterfaceAlias Ethernet -ResetServerAddresses"); res({ ok: true, msg: E.M.done }); } else draw(); }
+  else if (x.id === "mc") { if (x.value === "head") res(E.act(s, "desk", { device: lap, op: "audio" })); }
+  else if (d.as) res(E.act(s, "asset", { device: d.id, op: d.as, value: x.value }));
+  else if (d.tf) { E.act(s, "setField", { id: V.desk.id, field: d.tf, value: x.value }); save(); draw(); }
+  else if (x.id === "rf" && x.files[0]) x.files[0].text().then(y => { const r = JSON.parse(y); if (!Array.isArray(r.families) || !(r.total >= 0)) throw 0; rep = r; own = true; draw(); }).catch(() => toast(u("badfile"), 1));
 });
 document.addEventListener("submit", e => {
-  e.preventDefault(); const line = $("ci").value, r = E.run(s, dev, line);
-  logs[dev] = (logs[dev] || "PS C:\\> ") + line + "\n" + (r.unknown ? t(E.M.unknownCmd) : r.out) + "\n\nPS C:\\> ";
-  say(r.res); save(); draw("#ci");
+  e.preventDefault(); const f = e.target.dataset.form, d = E.device(s, V.lap.d);
+  if (f === "cmd") { const c = $("ci").value, r = E.run(s, d.id, c); logs[d.id] = (logs[d.id] || "") + "PS C:\\> " + c + "\n" + r.out + "\n\n"; if (r.res) toast(t(r.res.msg), !r.res.ok); save(); draw(); $("ci").value = ""; }
+  if (f === "key") { const v = $("rk").value.trim(), k = Object.keys(G.keys).find(i => G.keys[i] === v); draft.rk = ""; res(E.act(s, "entra", { user: d.user, op: "bitlocker", group: k || "" })); }
+  if (f === "wipe") { const y = E.device(s, V.bench.d); if ($("wn").value.trim().toUpperCase() !== y.id) return toast(u("nameWrong"), 1); const r = E.act(s, "asset", { device: y.id, op: "wipe" }); if (!r.ok) return res(r); wait("", "Wiping… do not switch off.", 1800, () => toast(t(r.msg))); }
 });
-if (!s.tickets.some(x => x.id === "INC-110")) sel = null;
-const h = location.hash.slice(1); if (NAV.includes(h)) view = h; else if (E.ticket(s, h)) { tid = h; view = "tickets"; }
-draw();
+/* move windows */
+let drag = null;
+$("desktop").addEventListener("pointerdown", e => {
+  const el = e.target.closest(".win"); if (!el) return; const w = wins.find(y => y.el === el);
+  if (w !== topW()) { front(w); wins.forEach(y => y.el.classList.toggle("top", y === w)); }
+  if (small() || el.classList.contains("max") || !e.target.closest(".tb") || e.target.closest("button")) return;
+  drag = { el, x: e.clientX - el.offsetLeft, y: e.clientY - el.offsetTop }; e.target.closest(".tb").setPointerCapture(e.pointerId);
+});
+document.addEventListener("pointermove", e => { if (!drag) return; const p = $("desktop"); drag.el.style.left = Math.max(-drag.el.offsetWidth + 90, Math.min(p.clientWidth - 90, e.clientX - drag.x)) + "px"; drag.el.style.top = Math.max(0, Math.min(p.clientHeight - 40, e.clientY - drag.y)) + "px"; });
+document.addEventListener("pointerup", () => drag = null);
+document.addEventListener("dblclick", e => { const h = e.target.closest(".tb"); if (h && !e.target.closest("button")) h.parentNode.classList.toggle("max"); });
+
+const h = location.hash.slice(1); draw();
+if (T(h) && main(T(h))) start(h); else if (cur && T(cur)) start(cur); else if (!s.tickets.some(y => y.state !== "New")) start("INC-101");
 }

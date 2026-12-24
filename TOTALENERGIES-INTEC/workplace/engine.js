@@ -132,6 +132,11 @@ const A = {
     t.notes.push({ by: "You", text: text.trim() }); if (t.state === "New") t.state = "In progress";
     return ok(M.done);
   },
+  /* something you saw on a screen, kept as a test result */
+  saw(s, { id, text }) {
+    const t = ticket(s, id); if (t && t.state !== "Resolved" && !t.evidence.includes(text)) t.evidence.push(text);
+    return ok(M.done);
+  },
   identity(s, { id }) {
     const t = ticket(s, id); if (t.state === "Resolved") return no(M.closed);
     t.identity = true; if (t.state === "New") t.state = "In progress"; return ok(M.verified);
@@ -196,7 +201,7 @@ const A = {
   entra(s, { user: uid, op, group }) {
     const u = user(s, uid), t = openTicket(s, uid);
     if (!t) return no(M.needTicket);
-    const sensitive = ["tap", "resetPassword", "bitlocker"];
+    const sensitive = ["tap", "resetPassword", "bitlocker", "showKey"];
     if (sensitive.includes(op) && !t.identity) { penal(t, 15, M.needId); return no(M.needId); }
     if (u.account === "none" && op !== "create") return no(M.accountFirst);
     switch (op) {
@@ -213,6 +218,7 @@ const A = {
       case "addGroup":
         if (!t.approved) { penal(t, 15, M.needApproval); return no(M.needApproval); }
         if (!u.groups.includes(group)) u.groups.push(group); return ok(M.done);
+      case "showKey": return ok(M.done);
       case "bitlocker": { const d = deviceOf(s, uid);
         if (!d || d.bitlocker !== "locked") return ok(M.noEffect);
         if (group !== d.keyId) { penal(t, 5, M.wrongKey); return no(M.wrongKey); }
