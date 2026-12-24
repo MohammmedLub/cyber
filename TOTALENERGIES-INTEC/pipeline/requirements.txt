@@ -1,0 +1,4 @@
+polars>=1.0
+duckdb>=1.0
+fastexcel>=0.11
+pytest>=8

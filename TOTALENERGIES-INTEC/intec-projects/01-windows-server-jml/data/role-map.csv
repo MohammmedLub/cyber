@@ -1,0 +1,5 @@
+Department,Groups
+Finance,G_Finance_Users;G_App_ERP
+HR,G_HR_Users;G_App_Payroll
+IT,G_IT_Users;G_IT_Helpdesk
+Sales,G_Sales_Users;G_App_CRM
