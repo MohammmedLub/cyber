@@ -5,7 +5,7 @@
 | 1 Discovery | Done: `AUDIT.md` |
 | 2 Business architecture | Basic: 8 departments, 10 services, general model |
 | 3 Data engineering | Done for invented data. Real export: waiting for permission |
-| 4 Knowledge links | Basic: company map |
+| 4 Knowledge links | 8 knowledge bases with search, subscriptions and articles attached to tickets; company map |
 | 5 Virtual workplace | Rebuilt as a desktop with windows: service desk, chat, the user's laptop (settings, browser, Outlook, Teams, console), Entra ID, Intune, inventory sheet, repair bench, map. Basic: changes, problems |
 | 6 Protocols | 17 of the wished library (table below) |
 | 7 Academy | Step-by-step guide that points at the right button, "on my own" mode, chat with the user, scores. No free-text chat or timed exam yet |

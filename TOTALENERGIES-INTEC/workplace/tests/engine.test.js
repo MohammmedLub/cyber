@@ -67,6 +67,14 @@ test("Windows and Outlook missions refuse guessing", () => {
   bad(s, "desk", { device: "LAP-13", op: "restart" }, "locked"); assert.equal(E.ticket(s, "INC-112").score, 80);
   bad(s, "desk", { device: "LAP-14", op: "rollback" }, "readLog"); bad(s, "desk", { device: "LAP-16", op: "profile" }, "webFirst");
 });
+test("an attached article is not a test result", () => {
+  const s = fresh(); good(s, "attach", { id: "INC-101", code: "NET-001" }); E.act(s, "attach", { id: "INC-101", code: "NET-001" });
+  assert.deepEqual(E.ticket(s, "INC-101").kb, ["NET-001"]); assert.equal(E.ticket(s, "INC-101").evidence.length, 0);
+});
+test("every article sits in exactly one knowledge base", () => {
+  const G = require("../guide.js"), D = require("../data.js");
+  for (const m of Object.values(D.story)) if (m) assert.equal(G.bases.filter(b => b[1].includes(m.code.split("-")[0])).length, 1, m.code);
+});
 test("people without a ticket cannot be changed", () => { const s = fresh(); bad(s, "entra", { user: "u09", op: "revoke" }, "needTicket"); });
 test("escalation needs the right team and evidence", () => {
   const s = fresh(), id = "INC-101";

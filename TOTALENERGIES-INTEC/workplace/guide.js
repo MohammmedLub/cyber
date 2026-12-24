@@ -95,8 +95,24 @@ const ui = {
   mapN: ["General model, not the internal structure of a real company.", "Modèle général, pas la structure interne d'une entreprise réelle.", "Algemeen model, niet de interne structuur van een echt bedrijf.", "نموذج عام، وليس الهيكل الداخلي لشركة حقيقية."], insP: ["Invented sample. Load your own report.json here; it stays in this browser.", "Exemple inventé. Charge ton report.json ; il reste dans ce navigateur.", "Verzonnen voorbeeld. Laad je eigen report.json; het blijft in deze browser.", "مثال مختلق. حمّل ملف report.json الخاص بك، وسيبقى في هذا المتصفح."], badfile: ["This is not a pipeline report.", "Ce n'est pas un rapport du pipeline.", "Dit is geen pipeline-rapport.", "هذا ليس تقريراً صالحاً."],
   nokey: ["Copy the key in Entra ID first.", "Copie d'abord la clé dans Entra ID.", "Kopieer eerst de sleutel in Entra ID.", "انسخ المفتاح أولاً من Entra ID."], copied: ["Key copied. Now enter it on the laptop.", "Clé copiée. Saisis-la sur le portable.", "Sleutel gekopieerd. Voer hem nu in op de laptop.", "نُسخ المفتاح. أدخله الآن في الجهاز."], nameWrong: ["Type the exact device name to confirm.", "Tape le nom exact de l'appareil.", "Typ de exacte naam van het toestel.", "اكتب اسم الجهاز بدقة للتأكيد."],
 };
+/* knowledge bases: [name, article code prefixes, border colour] */
+const bases = [
+  [["Network and access", "Réseau et accès", "Netwerk en toegang", "الشبكة والوصول"], ["NET"], "#2f8fd0"],
+  [["Windows and hardware", "Windows et matériel", "Windows en hardware", "Windows والأجهزة"], ["WIN", "HW"], "#e8912d"],
+  [["Microsoft 365", "Microsoft 365", "Microsoft 365", "Microsoft 365"], ["M365"], "#c94fc9"],
+  [["Accounts and rights", "Comptes et droits", "Accounts en rechten", "الحسابات والصلاحيات"], ["ID"], "#4a55d6"],
+  [["Security operations", "Opérations de sécurité", "Security operations", "عمليات الأمن"], ["SEC"], "#d9503f"],
+  [["Business applications", "Applications métier", "Bedrijfstoepassingen", "تطبيقات العمل"], ["APP"], "#d8c22c"],
+  [["Assets and people changes", "Parc et mouvements du personnel", "Toestellen en in- en uitdienst", "الأجهزة وحركة الموظفين"], ["AST", "LIFE"], "#3fa66b"],
+  [["Major incidents", "Incidents majeurs", "Grote incidenten", "الحوادث الكبرى"], ["MAJ"], "#7d5bbe"],
+];
+Object.assign(ui, {
+  kbs: ["Knowledge bases", "Bases de connaissances", "Kennisbanken", "قواعد المعرفة"], count: ["Number of articles", "Nombre d'articles", "Aantal artikels", "عدد المقالات"], sub: ["Subscribe", "S'abonner", "Abonneren", "اشتراك"], subbed: ["Subscribed", "Abonné", "Geabonneerd", "مشترك"],
+  kbs1: ["Search: type what the user says", "Recherche : tape ce que dit l'utilisateur", "Zoek: typ wat de gebruiker zegt", "ابحث: اكتب ما يقوله المستخدم"], none: ["No article found. Use another word, or ask the questions below.", "Aucun article. Essaie un autre mot, ou utilise les questions ci-dessous.", "Geen artikel gevonden. Probeer een ander woord, of gebruik de vragen hieronder.", "لا توجد مقالة. جرّب كلمة أخرى أو استخدم الأسئلة أدناه."],
+  sym: ["What the user says", "Ce que dit l'utilisateur", "Wat de gebruiker zegt", "ما يقوله المستخدم"], sol: ["Steps", "Étapes", "Stappen", "الخطوات"], tellU: ["What to tell the user", "Quoi dire à l'utilisateur", "Wat je de gebruiker zegt", "ماذا تقول للمستخدم"], riskU: ["Risk", "Risque", "Risico", "المخاطر"], escU: ["Escalate when", "Escalade si", "Escaleer als", "صعّد عندما"], att: ["Attach to", "Joindre à", "Koppel aan", "أرفق بالتذكرة"], find: ["Find an article", "Chercher un article", "Zoek een artikel", "ابحث عن مقالة"], mine: ["My subscriptions", "Mes abonnements", "Mijn abonnementen", "اشتراكاتي"],
+});
 /* invented 48-digit recovery keys */
 const keys = { "7A3F-19C2": "104593-286418-550319-047652-318901-662244-093817-471625", "B810-44DE": "290114-635507-118272-904431-557260-083391-746150-229768" };
-const api = { chat, changed, step, ui, keys };
+const api = { chat, changed, step, ui, keys, bases };
 if (typeof module !== "undefined") module.exports = api; else root.Guide = api;
 })(this);

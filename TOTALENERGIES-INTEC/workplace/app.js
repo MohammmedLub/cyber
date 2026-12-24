@@ -8,9 +8,9 @@ let s = mem.s || E.clone(D.seed);
 for (const k of ["users", "devices", "tickets"]) D.seed[k].forEach(x => { if (!s[k].some(y => y.id === x.id)) s[k].push(E.clone(x)); });
 let cur = mem.cur || null, chat = mem.chat || {}, guided = mem.guided !== false, sure = false;
 const V = { desk: { p: "inc", id: null, f: "", st: "" }, chat: null, lap: { d: "LAP-05", app: null, set: "net", page: "erp", dm: "" }, entra: { p: "users", id: null, tab: "auth" }, intune: { p: "dev", id: null }, bench: { d: "LAP-21", p: "sys" }, map: null, diag: "start" };
-let logs = {}, draft = {}, code = {}, clip = "", shown = {}, busy = null, crashed = {}, loggedOut = {}, rep = window.SAMPLE_REPORT, own = false, seenMap = !!mem.seenMap;
+let logs = {}, draft = {}, code = {}, clip = "", shown = {}, busy = null, crashed = {}, loggedOut = {}, rep = window.SAMPLE_REPORT, own = false, seenMap = !!mem.seenMap, subs = mem.subs || {};
 const t = a => a[li], u = k => t(G.ui[k]), T = id => E.ticket(s, id), C = () => cur && T(cur);
-const save = () => { try { localStorage[KEY] = JSON.stringify({ s, l: LG[li], cur, chat, guided, seenMap }); } catch (e) {} };
+const save = () => { try { localStorage[KEY] = JSON.stringify({ s, l: LG[li], cur, chat, guided, seenMap, subs }); } catch (e) {} };
 const rtl = li => li === 3 ? 'dir="rtl"' : 'dir="ltr"';
 const subj = x => E.user(s, x.subject || x.caller), uname = id => esc(E.user(s, id)?.name || "");
 const I = { desk: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5", chat: "M5 5h14v10H10l-5 4zM9 10h.01M12 10h.01M15 10h.01", lap: "M5 5h14v10H5zM2 19h20l-2-4H4z", entra: "M12 3l9 8-9 4-9-4zM3 11v4l9 5 9-5v-4", intune: "M3 5h12v9H3zM17 9h4v11h-6v-4M6 18h6", sheet: "M4 4h16v16H4zM4 9h16M4 14h16M10 4v16", bench: "M14 6a4 4 0 0 1 5 5l-9 9-4-4 9-9zM5 5l4 4", map: "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4", data: "M4 20V10M10 20V4M16 20v-8M21 20H3",
@@ -61,19 +61,19 @@ R.desk = () => {
   else if (v.p === "prb") p = `<h1>Problems</h1>` + table(["Number", "From", "State"], s.problems.map(x => [x.id, lk("tk", x.ticket, `data-id="${x.ticket}"`), pill(x.state, "y")]));
   else if (v.p === "ci") p = v.d ? asset(E.device(s, v.d)) : `<h1>Assets (CMDB)</h1>` + table(["Device", "Model", "Status", "Assigned to", "Department"], s.devices.map(d => [lk("ci", d.id, `data-id="${d.id}"`), esc(d.model), pill(d.cmdb, d.cmdb === "Quarantine" ? "y" : ""), uname(d.user), esc(E.user(s, d.user)?.dept || "")]));
   else p = know();
-  return `<div style="display:contents;--sb:#17332f;--sc:#e2efeb;--sa:#2f6e63">${side([["inc", "Incidents"], ["req", "Requests"], ["chg", "Changes"], ["prb", "Problems"], ["ci", "Assets (CMDB)"], ["kb", "Knowledge"]], v.p, "dp")}</div><div class="pane" data-s="desk${v.p}${v.id || ""}${v.d || ""}">${p}</div>`;
+  return `<div style="display:contents;--sb:#17332f;--sc:#e2efeb;--sa:#2f6e63">${side([["inc", "Incidents"], ["req", "Requests"], ["chg", "Changes"], ["prb", "Problems"], ["ci", "Assets (CMDB)"], ["kb", "Knowledge"]], v.p, "dp")}</div><div class="pane" data-s="desk${v.p}${v.id || ""}${v.d || ""}${v.kb || ""}${v.base ?? ""}">${p}</div>`;
 };
 function form(x) {
   const m = D.story[x.id], off = x.state === "Resolved" ? "disabled" : "", d = devOf(x), F = (l, c) => `<label class="fld"><span>${l}</span>${c}</label>`, L = [[1, "1 - High"], [2, "2 - Medium"], [3, "3 - Low"]];
   return `<div class="crumb">${b("tk", "‹ Back to list", 'data-id=""')}</div>
-  <div class="cmd"><h1 style="margin-right:auto">${x.id}</h1>${x.kind === "incident" ? b("major", "Declare major incident", off) + b("problem", "Create problem") : ""}${b("askOwner", x.approved ? "Approved by owner ✓" : "Request approval", off)}${b("resolve", "Resolve", off + ' data-k="resolve"', "pri")}</div>
+  <div class="cmd"><h1 style="margin-right:auto">${x.id}</h1>${x.kind === "incident" ? b("major", "Declare major incident", off) + b("problem", "Create problem") : ""}${b("askOwner", x.approved ? "Approved by owner ✓" : "Request approval", off)}${b("find", u("find"))}${b("resolve", "Resolve", off + ' data-k="resolve"', "pri")}</div>
   <h2 dir="auto">${esc(t(m.title))}</h2>
   <div class="grid">${F("Caller", `<b>${lk("usr", E.user(s, x.caller).name, `data-id="${x.caller}"`)}</b>`)}${F("State", `<b>${sp(x)}</b>`)}${F("Department", `<b>${esc(E.user(s, x.caller).dept)}</b>`)}${F("Priority", `<b>${pr(x)}</b>`)}
   ${F("Service", `<b>${esc(x.service ? E.service(s, x.service).name : "Workplace")}</b>`)}${F("Impact", `<select data-tf="impact" ${off}>${opts(L, x.impact)}</select>`)}${F("Device", `<b>${d ? lk("ci", d.id, `data-id="${d.id}"`) : "–"}</b>`)}${F("Urgency", `<select data-tf="urgency" ${off}>${opts(L, x.urgency)}</select>`)}</div>
   <div class="row"><span class="sm">Assignment group</span><select id="tm" aria-label="Assignment group" ${off}>${opts(E.TEAMS, x.team)}</select>${b("assign", "Assign", off)}</div>
   ${x.tasks.length ? `<div class="box"><h2>Tasks</h2>${x.tasks.map(k => `<div>${E.TASKS[k](s, x) ? pill("Done", "g") : pill("Open")} <span dir="auto">${esc(t(G.step[{ inventory: "sheet", autopilot: "apreq", cloud: "endel", group: "group", laptop: "give", firstlogin: "tap" }[k] || k]))}</span></div>`).join("")}</div>` : ""}
   <div class="box"><h2>Work notes</h2><textarea id="nt" aria-label="Work note" placeholder="What did you see? What did you do?" ${off}>${esc(draft[x.id])}</textarea>${b("note", "Post", off)}
-  <ul class="act">${[...x.notes].reverse().map(n => `<li><b>${esc(n.by)}</b><br>${esc(n.text)}</li>`).join("")}${x.evidence.map(e => `<li class="sys">Test result: ${esc(e)}</li>`).join("")}</ul></div>
+  <ul class="act">${[...x.notes].reverse().map(n => `<li><b>${esc(n.by)}</b><br>${esc(n.text)}</li>`).join("")}${(x.kb || []).map(c => `<li class="sys">Knowledge: ${lk("kbo", c, `data-c="${c}"`)}</li>`).join("")}${x.evidence.map(e => `<li class="sys">Test result: ${esc(e)}</li>`).join("")}</ul></div>
   <div class="row"><span class="sm">Resolution code</span><select id="rc" aria-label="Resolution code" ${off}>${opts([["", "– None –"], ...E.CODES], x.code || code[x.id] || "")}</select></div>`;
 }
 function asset(d) {
@@ -82,10 +82,19 @@ function asset(d) {
   ${w ? `<div class="box"><h2>Relations</h2><p>${d.id} → ${esc(w.name)} → ${esc(w.dept)}${pc ? ` → ${esc(pc[1][0])} → ${pc[2].map(i => esc(E.service(s, i).name)).join(", ")}` : ""}</p></div>${b("as", "Collect device from user", `data-op="collect" data-id="${d.id}"`)}` : `<div class="row"><select id="gu" aria-label="New user">${opts([["", "– Choose user –"], ...s.users.filter(y => !E.deviceOf(s, y.id)).map(y => [y.id, y.name])], V.gu)}</select>${b("give", "Assign to user", `data-id="${d.id}"`)}</div>`}`;
 }
 function know() {
-  const v = V.desk, n = D.tree[V.diag], k = v.kb && D.story[v.kb];
-  if (k) return `<div class="crumb">${b("kb", "‹ Knowledge", 'data-id=""')}</div><div ${rtl(li)} style="display:grid;gap:10px"><h1>${esc(k.code)} · ${esc(t(k.title))}</h1><ol>${k.steps.map(x => `<li>${esc(t(x))}</li>`).join("")}</ol><p>${esc(t(k.risk))}</p><p><b>“${esc(t(k.tell))}”</b></p></div>`;
-  return `<h1>Knowledge</h1><div class="box" ${rtl(li)}><h2>${esc(t(n.q))}</h2><div class="row">${n.a.map(([l, to]) => b("dq", t(l), `data-to="${to}"`)).join("")}</div>${V.diag === "start" ? "" : b("dq", "↺", 'data-to="to:start" aria-label="Start again"')}</div>` +
-    table(["Article", "Title"], Object.keys(D.story).filter(i => i !== "INC-111").map(i => [lk("kb", D.story[i].code, `data-id="${i}"`), `<span dir="auto">${esc(t(D.story[i].title))}</span>`]));
+  const v = V.desk, n = D.tree[V.diag], k = v.kb && D.story[v.kb], ids = Object.keys(D.story).filter(i => i !== "INC-111"), inB = (i, c) => c[1].includes(D.story[i].code.split("-")[0]), dir = rtl(li);
+  const list = l => `<div class="arts" ${dir}>${l.map(i => `<button type="button" data-a="kb" data-id="${i}"><b>${esc(t(D.story[i].title))}</b><span>${esc(t(D.story[i].say))}</span><small>${D.story[i].code}</small></button>`).join("")}</div>`;
+  if (k) {
+    const x = C(), on = x && (x.kb || []).includes(k.code), part = (h, c) => `<h2>${u(h)}</h2>${c}`;
+    return `<div class="crumb">${b("kb", "‹ " + u("kbs"), 'data-id=""')}</div><article class="art" ${dir}><p class="sm">${k.code}</p><h1>${esc(t(k.title))}</h1>${x && x.state !== "Resolved" ? b("attach", (on ? "✓ " : "") + u("att") + " " + x.id, on ? "disabled" : "", "pri") : ""}${part("sym", `<p>“${esc(t(k.say))}”</p>`)}${part("sol", `<ol>${k.steps.map(y => `<li>${esc(t(y))}</li>`).join("")}</ol>`)}${part("tellU", `<p class="say">${esc(t(k.tell))}</p>`)}${part("riskU", `<p>${esc(t(k.risk))}</p>`)}${part("escU", `<p>${esc(t(k.esc))}</p>`)}</article>`;
+  }
+  const q = (v.q || "").toLowerCase().trim(), words = q.split(/\s+/).filter(w => w.length > 2 || /\d/.test(w));
+  const hits = words.length ? ids.map(i => { const m = D.story[i], txt = [m.code, i, ...m.title, ...m.say, ...m.steps.flat()].join(" ").toLowerCase(), ti = m.title.join(" ").toLowerCase(); return [i, words.reduce((a, w) => a + (ti.includes(w) ? 3 : txt.includes(w) ? 1 : 0), 0)]; }).filter(y => y[1]).sort((a, c) => c[1] - a[1]).slice(0, 6).map(y => y[0]) : null;
+  const B = v.base != null && G.bases[v.base], sub = G.bases.map((_, i) => i).filter(i => subs[i]);
+  const ask = `<div class="box" ${dir}><h2>${esc(t(n.q))}</h2><div class="row">${n.a.map(([l, to]) => b("dq", t(l), `data-to="${to}"`)).join("")}</div>${V.diag === "start" ? "" : b("dq", "↺", 'data-to="to:start" aria-label="Start again"')}</div>`;
+  const find = `<input id="kq" ${dir} aria-label="${u("kbs1")}" placeholder="${u("kbs1")}" value="${esc(v.q)}">`;
+  if (B && !hits) return `<div class="crumb">${b("base", "‹ " + u("kbs"), 'data-i=""')}</div><h1 ${dir}>${esc(t(B[0]))}</h1>${find}${list(ids.filter(i => inB(i, B)))}`;
+  return `<h1 ${dir}>${u("kbs")}</h1>${find}${hits ? (hits.length ? list(hits) : `<p ${dir}>${u("none")}</p>${ask}`) : `<div class="bases" ${dir}>${G.bases.map((c, i) => `<div style="--k:${c[2]}"><button type="button" data-a="base" data-i="${i}">${esc(t(c[0]))}</button><span class="sm">${u("count")} : ${ids.filter(y => inB(y, c)).length}</span><button type="button" class="sub" data-a="sub" data-i="${i}" aria-pressed="${!!subs[i]}">${subs[i] ? "✓ " + u("subbed") : "○ " + u("sub")}</button></div>`).join("")}</div>${sub.length ? `<h2 ${dir}>${u("mine")}</h2>${list(ids.filter(y => sub.some(i => inB(y, G.bases[i]))))}` : ""}${ask}`}`;
 }
 /* ---------- chat ---------- */
 R.chat = () => {
@@ -287,9 +296,12 @@ const A = {
   next: () => { const n = s.tickets.find(y => main(y) && y.state !== "Resolved"); if (n) start(n.id); else { cur = null; draw(); } },
   outage: () => { D.outage(s); seenMap = false; start("INC-110"); },
   reset: () => { if (!sure) { sure = true; return draw(); } sure = false; s = E.clone(D.seed); chat = {}; draft = {}; code = {}; logs = {}; shown = {}; crashed = {}; loggedOut = {}; clip = ""; cur = null; seenMap = false; wins.forEach(w => w.el.remove()); wins = []; V.desk = { p: "inc", id: null, f: "", st: "" }; V.chat = null; save(); draw(); },
-  dp: x => { V.desk = { ...V.desk, p: x.p, id: null, d: null, kb: null }; V.diag = "start"; draw(); },
+  dp: x => { V.desk = { ...V.desk, p: x.p, id: null, d: null, kb: null, base: null, q: "" }; V.diag = "start"; draw(); },
   tk: x => { V.desk = { ...V.desk, id: x.id || null, p: x.id ? (T(x.id).kind === "incident" ? "inc" : "req") : V.desk.p }; if (x.id && main(T(x.id))) { cur = x.id; V.chat = x.id; save(); } open("desk"); draw(); },
   ci: x => { V.desk = { ...V.desk, p: "ci", id: null, d: x.id || null }; open("desk"); draw(); }, usr: x => { V.entra = { ...V.entra, p: "users", id: x.id || null }; open("entra"); draw(); },
+  base: x => { V.desk.base = x.i === "" ? null : +x.i; draw(); }, sub: x => { if (subs[x.i]) delete subs[x.i]; else subs[x.i] = 1; save(); draw(); },
+  kbo: x => { const i = Object.keys(D.story).find(y => D.story[y].code === x.c); V.desk = { ...V.desk, p: "kb", id: null, d: null, kb: i }; draw(); },
+  attach: () => res(E.act(s, "attach", { id: cur, code: D.story[V.desk.kb].code })), find: () => { V.desk = { ...V.desk, p: "kb", id: null, d: null, kb: null, base: null, q: "" }; V.diag = "start"; draw(); $("kq").focus(); },
   kb: x => { V.desk.kb = x.id || null; draw(); }, dq: x => { const [k, i] = x.to.split(":"); if (k === "to") V.diag = i; else { V.desk.kb = i; V.diag = "start"; } draw(); },
   chg: x => res(E.act(s, "change", { id: x.id, step: x.op })),
   say: x => { talk(x.q); save(); draw(); },
@@ -320,7 +332,7 @@ document.addEventListener("click", e => {
 });
 function pickNode(i) { V.map = V.map === i ? null : i; seenMap = true; save(); draw(); }
 document.addEventListener("keydown", e => { const n = e.target.closest?.("[data-node]"); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pickNode(n.dataset.node); } });
-document.addEventListener("input", e => { const x = e.target; if (x.id === "nt") draft[V.desk.id] = x.value; if (x.id === "rk") draft.rk = x.value; if (x.id === "df") { V.desk.f = x.value; draw(); } });
+document.addEventListener("input", e => { const x = e.target; if (x.id === "nt") draft[V.desk.id] = x.value; if (x.id === "rk") draft.rk = x.value; if (x.id === "kq") { V.desk.q = x.value; draw(); } if (x.id === "df") { V.desk.f = x.value; draw(); } });
 document.addEventListener("change", e => {
   const x = e.target, d = x.dataset, lap = V.lap.d;
   if (x.id === "ds") { V.desk.st = x.value; draw(); }

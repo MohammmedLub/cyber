@@ -137,6 +137,12 @@ const A = {
     const t = ticket(s, id); if (t && t.state !== "Resolved" && !t.evidence.includes(text)) t.evidence.push(text);
     return ok(M.done);
   },
+  /* link a knowledge article to the ticket; this is not a test result */
+  attach(s, { id, code }) {
+    const t = ticket(s, id); if (!t || t.state === "Resolved") return no(M.noEffect);
+    t.kb = t.kb || []; if (!t.kb.includes(code)) t.kb.push(code);
+    return ok(M.done);
+  },
   identity(s, { id }) {
     const t = ticket(s, id); if (t.state === "Resolved") return no(M.closed);
     t.identity = true; if (t.state === "New") t.state = "In progress"; return ok(M.verified);
